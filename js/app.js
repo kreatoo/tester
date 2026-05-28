@@ -1,5 +1,61 @@
 const EXAM_FILES = ['bca.json', 'bca2.json', 'capa.json']
 const EXAM_DIR = 'jsons/'
+let customExams = {}
+let nextCustomId = 0
+
+function validateExamJson(data) {
+  if (!data || typeof data !== 'object') throw new Error('Root must be a JSON object.')
+  if (!data.title || typeof data.title !== 'string') throw new Error('Missing or invalid "title" (must be a string).')
+  if (!Array.isArray(data.questions) || data.questions.length === 0) throw new Error('Missing or empty "questions" array.')
+  data.questions.forEach((q, i) => {
+    const n = i + 1
+    if (!q.section || typeof q.section !== 'string') throw new Error(`Question #${n}: missing or invalid "section".`)
+    if (!q.q || typeof q.q !== 'string') throw new Error(`Question #${n}: missing or invalid "q" (question text).`)
+    if (!Array.isArray(q.o) || q.o.length !== 4) throw new Error(`Question #${n}: "o" must be an array of exactly 4 options.`)
+    q.o.forEach((opt, j) => {
+      if (typeof opt !== 'string') throw new Error(`Question #${n}: option ${j + 1} must be a string.`)
+    })
+    if (typeof q.a !== 'number' || q.a < 0 || q.a > 3 || !Number.isInteger(q.a)) throw new Error(`Question #${n}: "a" must be an integer 0-3.`)
+  })
+}
+
+function loadCustomExam() {
+  const textarea = document.getElementById('custom-json-textarea')
+  const errorEl = document.getElementById('custom-error')
+  let jsonStr = textarea.value.trim()
+
+  if (!jsonStr) {
+    errorEl.textContent = 'Paste exam JSON or choose a file first.'
+    return
+  }
+
+  let data
+  try {
+    data = JSON.parse(jsonStr)
+    validateExamJson(data)
+  } catch (e) {
+    errorEl.textContent = e.message
+    return
+  }
+
+  errorEl.textContent = ''
+  const key = `__custom_${nextCustomId++}`
+  customExams[key] = data
+
+  const sel = document.getElementById('exam-select')
+  sel.querySelectorAll('option').forEach(o => {
+    if (o.value.startsWith('__custom_')) o.remove()
+  })
+  Object.entries(customExams).forEach(([k, v]) => {
+    const o = document.createElement('option')
+    o.value = k
+    o.textContent = `Custom: ${v.title}`
+    sel.appendChild(o)
+  })
+  sel.value = key
+
+  loadConfig(key)
+}
 
 function esc(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -17,7 +73,22 @@ let totalTime = 0
 let examActive = false
 let currentFile = ''
 
-document.addEventListener('DOMContentLoaded', () => populateExamSelector())
+document.addEventListener('DOMContentLoaded', () => {
+  populateExamSelector()
+  document.getElementById('custom-file-input').addEventListener('change', function () {
+    const file = this.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = () => {
+      document.getElementById('custom-json-textarea').value = reader.result
+      document.getElementById('custom-error').textContent = ''
+    }
+    reader.onerror = () => {
+      document.getElementById('custom-error').textContent = 'Failed to read file.'
+    }
+    reader.readAsText(file)
+  })
+})
 
 function populateExamSelector() {
   const sel = document.getElementById('exam-select')
@@ -36,6 +107,14 @@ function loadConfig(file) {
   currentFile = file
   document.getElementById('loading-screen').style.display = 'block'
   document.getElementById('start-screen').style.display = 'none'
+
+  if (file.startsWith('__custom_') && customExams[file]) {
+    config = customExams[file]
+    document.getElementById('loading-screen').style.display = 'none'
+    document.getElementById('start-screen').style.display = 'block'
+    initUI()
+    return
+  }
 
   fetch(EXAM_DIR + file)
     .then(r => {

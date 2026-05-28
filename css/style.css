@@ -81,6 +81,14 @@ header h1{font-size:20px;font-weight:600}
 .restart-section{margin-bottom:24px}
 .text-center{text-align:center}
 .review-heading{margin-bottom:12px}
+.custom-exam-section{border-top:1px solid #e0e0e0;margin-top:24px;padding-top:24px;text-align:left;max-width:480px;margin-left:auto;margin-right:auto}
+.custom-exam-divider{font-size:12px;text-transform:uppercase;color:#aaa;letter-spacing:1px;margin-bottom:16px;text-align:center}
+.custom-exam-controls{display:flex;flex-direction:column;gap:12px}
+#custom-file-input{font-size:14px;padding:8px 0}
+#custom-json-textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:6px;font-size:13px;font-family:'Courier New',Consolas,monospace;resize:vertical;box-sizing:border-box}
+#custom-load-btn{align-self:flex-start;padding:10px 24px;font-size:14px;background:#1a1a2e;color:#fff;border:none;border-radius:6px;cursor:pointer}
+#custom-load-btn:hover{background:#2d2d5e}
+.custom-error{color:#c62828;font-size:13px;min-height:20px}
 @media(max-width:600px){
   header h1{font-size:16px}
   #timer{font-size:16px}

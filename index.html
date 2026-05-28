@@ -33,6 +33,15 @@
       <label>Time limit: <input type="number" id="time-limit" value="90" min="1" max="180"> minutes</label>
       <label>Question count: <select id="question-count"></select></label>
     </div>
+    <div class="custom-exam-section">
+      <div class="custom-exam-divider">or load your own exam</div>
+      <div class="custom-exam-controls">
+        <input type="file" id="custom-file-input" accept=".json">
+        <textarea id="custom-json-textarea" placeholder="Paste exam JSON here..." rows="6"></textarea>
+        <button id="custom-load-btn" onclick="loadCustomExam()">Load Custom Exam</button>
+        <div id="custom-error" class="custom-error"></div>
+      </div>
+    </div>
     <button class="primary start-btn" onclick="startExam()">Start Exam</button>
   </div>
 
