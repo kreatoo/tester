@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Exam Simulator</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1 id="header-title">Exam Simulator</h1>
+  <div id="timer">--:--</div>
+</header>
+
+<div class="container">
+  <div id="loading-screen">
+    <div class="spinner"></div>
+    <p>Loading exam data...</p>
+  </div>
+
+  <div id="error-screen">
+    <h2>Failed to Load Exam</h2>
+    <p id="error-message">Could not load exam data. Make sure the JSON files exist in the jsons/ folder and serve via a local HTTP server (e.g. <code>python3 -m http.server</code> or <code>npx serve</code>).</p>
+    <button onclick="location.reload()">Retry</button>
+  </div>
+
+  <div id="start-screen">
+    <h2 id="exam-title">Exam</h2>
+    <p id="exam-desc" class="exam-desc"></p>
+    <div class="settings">
+      <label>Exam: <select id="exam-select" onchange="loadConfig(this.value)"></select></label>
+      <label>Time limit: <input type="number" id="time-limit" value="90" min="1" max="180"> minutes</label>
+      <label>Question count: <select id="question-count"></select></label>
+    </div>
+    <button class="primary start-btn" onclick="startExam()">Start Exam</button>
+  </div>
+
+  <div id="exam-view">
+    <div id="progress">
+      <span><span id="section-label" class="section-label"></span> Question <span id="current-q">1</span> of <span id="total-q">60</span></span>
+      <span id="flagged-count"></span>
+    </div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+    <div class="filter-bar">
+      <button class="active" onclick="setFilter('all')" id="filter-all">All</button>
+      <button onclick="setFilter('unanswered')" id="filter-unanswered">Unanswered</button>
+      <button onclick="setFilter('flagged')" id="filter-flagged">Flagged</button>
+    </div>
+    <div id="question-grid"></div>
+    <div class="question-card">
+      <div class="question-header">
+        <div class="question-text" id="question-text"></div>
+        <button class="flag-btn" id="flag-btn" onclick="toggleFlag()">⚑ Flag</button>
+      </div>
+      <div class="options" id="options"></div>
+      <div id="nav-buttons">
+        <button id="prev-btn" onclick="prevQuestion()">← Previous</button>
+        <button id="submit-btn" class="primary" onclick="submitExam()">Submit Exam</button>
+        <button id="next-btn" onclick="nextQuestion()">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="results-view">
+    <h2>Exam Results</h2>
+    <div class="score-card">
+      <div class="score-number" id="score-pct">0%</div>
+      <div class="score-label" id="score-detail">0 / 0 correct</div>
+      <div class="score-bar"><div class="score-fill" id="score-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div id="section-breakdown" class="section-breakdown"></div>
+    <div class="text-center restart-section">
+      <button class="primary restart-btn" onclick="restartExam()">Take Another Exam</button>
+    </div>
+    <h3 class="review-heading">Review All Questions</h3>
+    <div id="review-list"></div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>

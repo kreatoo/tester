@@ -1,0 +1,673 @@
+{
+  "title": "BCA Practice Exam 2",
+  "shortTitle": "BCA Exam 2",
+  "description": "60 multiple-choice questions \u2014 alternative set. Covers Development Workflow, Catalog, Infrastructure, and Customizing Backstage.",
+  "defaultTimeLimit": 90,
+  "countOptions": [
+    60,
+    30,
+    15
+  ],
+  "questions": [
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Which tool is used to create a new Backstage project from a template?",
+      "o": [
+        "npx @backstage/create-app",
+        "npm init backstage",
+        "yarn create backstage-app",
+        "backstage new project"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Where is the Backstage frontend application code located in a standard project?",
+      "o": [
+        "packages/frontend",
+        "packages/app",
+        "src/app",
+        "frontend/"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What is the purpose of the packages/backend directory?",
+      "o": [
+        "Contains database migrations",
+        "Contains the backend service code",
+        "Stores static assets",
+        "Holds third-party integrations"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Which yarn command runs the full Backstage application in development mode?",
+      "o": [
+        "yarn start",
+        "yarn run",
+        "yarn dev",
+        "yarn develop"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What is the recommended approach for managing dependencies in a Backstage monorepo?",
+      "o": [
+        "npm workspaces",
+        "Yarn workspaces",
+        "Lerna",
+        "pnpm workspaces"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "How do you add a dependency to a specific package within the Backstage monorepo?",
+      "o": [
+        "yarn add --scope @internal/my-plugin react-router",
+        "yarn workspace @internal/my-plugin add react-router",
+        "npm install react-router --workspace=my-plugin",
+        "yarn add react-router -P my-plugin"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Which file is the main configuration file for a Backstage project?",
+      "o": [
+        "backstage.config.js",
+        "app-config.yaml",
+        "config.json",
+        "backstage.yaml"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What command runs TypeScript type checking in a Backstage project?",
+      "o": [
+        "yarn typecheck",
+        "yarn tsc",
+        "yarn check-types",
+        "yarn lint --ts"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "How do you compile a Backstage project for production?",
+      "o": [
+        "yarn compile",
+        "yarn build",
+        "yarn dist",
+        "yarn package"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Which command starts only the frontend part of Backstage?",
+      "o": [
+        "yarn frontend",
+        "yarn start",
+        "yarn start-frontend",
+        "yarn dev --frontend"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What is the purpose of the plugins directory at the root of a Backstage project?",
+      "o": [
+        "Stores built-in Backstage plugins",
+        "Contains custom plugins developed by the organization",
+        "Holds plugin configuration files",
+        "Caches downloaded plugins"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "Which test runner is used by default in Backstage projects?",
+      "o": [
+        "Mocha",
+        "Jest",
+        "Jasmine",
+        "Ava"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What is the purpose of the yarn.lock file in a Backstage project?",
+      "o": [
+        "Locks the project to a specific Node version",
+        "Locks dependency versions for reproducible builds",
+        "Locks the Backstage version",
+        "Prevents unauthorized package installations"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "How can you override Backstage configuration for a specific environment?",
+      "o": [
+        "By editing the main app-config.yaml",
+        "By creating app-config.production.yaml",
+        "By setting environment variables only",
+        "By modifying the backend source code"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Development Workflow",
+      "q": "What is the default base URL for a local Backstage backend?",
+      "o": [
+        "http://localhost:3000",
+        "http://localhost:7007",
+        "http://localhost:8080",
+        "http://localhost:5000"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which entity kind represents a piece of software in the Backstage Catalog?",
+      "o": [
+        "System",
+        "API",
+        "Component",
+        "Resource"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What is the correct apiVersion for Backstage catalog entity definitions?",
+      "o": [
+        "backstage.io/v1",
+        "backstage.io/v1alpha1",
+        "catalog.backstage.io/v1",
+        "entity.backstage.io/v1"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which field uniquely identifies an entity in the Backstage Catalog?",
+      "o": [
+        "metadata.uid",
+        "metadata.name",
+        "spec.name",
+        "metadata.title"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What format are Backstage catalog entity definition files written in?",
+      "o": [
+        "JSON",
+        "XML",
+        "YAML",
+        "TOML"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "How do you indicate that a Component provides a specific API?",
+      "o": [
+        "spec.apis",
+        "spec.providesApis",
+        "spec.exposes",
+        "spec.apiRef"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which annotation connects a catalog entity to its documentation?",
+      "o": [
+        "backstage.io/docs-ref",
+        "backstage.io/techdocs-ref",
+        "docs.backstage.io/ref",
+        "documentation.io/ref"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What annotation is used to reference a GitHub repository in the catalog?",
+      "o": [
+        "github.com/repo",
+        "github.com/project-slug",
+        "scm.dev/github-repo",
+        "backstage.io/github"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which API endpoint validates a catalog entity definition?",
+      "o": [
+        "POST /api/catalog/check",
+        "POST /api/catalog/validate",
+        "GET /api/catalog/validate",
+        "PUT /api/catalog/verify"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What is a common cause of entity ingestion failures?",
+      "o": [
+        "Server timeout",
+        "YAML syntax errors",
+        "Missing database",
+        "Authentication failure"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which configuration enables automatic entity discovery from GitHub?",
+      "o": [
+        "catalog: autoDiscovery: github: org:",
+        "catalog: providers: github: myProvider: organization:",
+        "catalog: scan: github:",
+        "catalog: import: github:"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What is the purpose of the spec.lifecycle field?",
+      "o": [
+        "Indicates when the entity was created",
+        "Indicates the entity's stage (production, experimental)",
+        "Sets the entity's refresh interval",
+        "Defines the entity's expiration date"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which entity kind represents a group of related components?",
+      "o": [
+        "Group",
+        "System",
+        "Domain",
+        "Collection"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "How do you configure scheduled catalog location refreshes?",
+      "o": [
+        "catalog: refresh: interval: 30",
+        "catalog: locations: - schedule: frequency: { minutes: 30 }",
+        "catalog: cron: */30 * * * *",
+        "catalog: autoRefresh: true"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "Which field indicates that a component relies on another component?",
+      "o": [
+        "spec.dependsOn",
+        "spec.requires",
+        "spec.needs",
+        "spec.dependencies"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Backstage Catalog",
+      "q": "What does the backstage.io/kubernetes-id annotation do?",
+      "o": [
+        "Sets the Kubernetes namespace",
+        "Links an entity to a Kubernetes resource",
+        "Defines the Kubernetes cluster URL",
+        "Enables Kubernetes monitoring"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What type of architecture does Backstage use?",
+      "o": [
+        "Monolithic",
+        "Client-server with plugin-based components",
+        "Microservices-only",
+        "Serverless"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "Which frontend framework is Backstage built with?",
+      "o": [
+        "Angular",
+        "React",
+        "Vue",
+        "Svelte"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What is the recommended production database for Backstage?",
+      "o": [
+        "MySQL",
+        "PostgreSQL",
+        "SQLite",
+        "MongoDB"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "Where is the database connection configured in Backstage?",
+      "o": [
+        "database:",
+        "backend.database:",
+        "storage:",
+        "backend.storage:"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "Which of these is NOT a core backend plugin?",
+      "o": [
+        "catalog",
+        "scaffolder",
+        "kubernetes-backend",
+        "techdocs"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What format does Backstage use for environment variable substitution in config?",
+      "o": [
+        "{{VAR}}",
+        "$VAR",
+        "${VAR}",
+        "%VAR%"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "How do you configure CORS in the Backstage backend?",
+      "o": [
+        "backend: cors: enabled: true",
+        "backend: cors: origin: https://example.com methods: [GET,POST]",
+        "server: cors: allowedOrigins: ['https://example.com']",
+        "http: cors: - origin: https://example.com"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What is the role of the discovery service in Backstage?",
+      "o": [
+        "Discovers new plugins from npm",
+        "Locates internal service URLs for the backend",
+        "Finds catalog entities in repositories",
+        "Discovers available themes"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What port does the Backstage backend listen on by default?",
+      "o": [
+        "3000",
+        "7007",
+        "8000",
+        "9000"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "How should Backstage configuration be managed in Kubernetes?",
+      "o": [
+        "As environment variables in the Deployment",
+        "Using a ConfigMap mounted as a volume",
+        "Using a Secret for all config",
+        "Embedded in the container image"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What is the minimum recommended Kubernetes setup for Backstage?",
+      "o": [
+        "A single pod",
+        "Separate deployments for frontend and backend with a shared database",
+        "A StatefulSet for the entire app",
+        "One deployment per plugin"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "Which section of app-config.yaml configures the TechDocs plugin?",
+      "o": [
+        "techdocs:",
+        "docs:",
+        "documentation:",
+        "plugins: techdocs:"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "How do you configure the GitHub authentication provider?",
+      "o": [
+        "auth: github: clientId: clientSecret:",
+        "auth: providers: github: development: clientId: clientSecret:",
+        "authentication: github: id: secret:",
+        "github: auth: clientId: clientSecret:"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "What is the purpose of the app-config.local.yaml file?",
+      "o": [
+        "Stores production secrets",
+        "Overrides config for local development",
+        "Defines the app theme",
+        "Configures the CI/CD pipeline"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Backstage Infrastructure",
+      "q": "Which TypeScript package provides Backstage's core API types?",
+      "o": [
+        "@backstage/core",
+        "@backstage/core-plugin-api",
+        "@backstage/types",
+        "@backstage/api"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which component replaces react-router's Route in Backstage apps?",
+      "o": [
+        "BackstageRoute",
+        "FlatRoutes",
+        "AppRoute",
+        "PluginRoute"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "How do you create a routable extension for a Backstage plugin?",
+      "o": [
+        "createExtension",
+        "createRoutableExtension",
+        "createPluginRoute",
+        "defineRoutableExtension"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Where are frontend plugins registered in a Backstage app?",
+      "o": [
+        "App.tsx",
+        "plugins.ts",
+        "app-config.yaml",
+        "index.tsx"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Where are plugin API implementations registered?",
+      "o": [
+        "App.tsx",
+        "apis.ts",
+        "plugin.ts",
+        "api-config.ts"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which command scaffolds a new frontend plugin?",
+      "o": [
+        "yarn create plugin",
+        "yarn new --select plugin",
+        "yarn scaffold plugin",
+        "yarn generate plugin"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which command scaffolds a new backend plugin?",
+      "o": [
+        "yarn new --select backend-plugin",
+        "yarn create backend-plugin",
+        "yarn generate backend-plugin",
+        "yarn add backend-plugin"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "How do you add a custom tab to an entity page?",
+      "o": [
+        "<EntityPage.Tab>",
+        "<EntityLayout.Route>",
+        "<EntityTab>",
+        "<EntityView.Tab>"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "How do you conditionally show a tab based on an entity annotation?",
+      "o": [
+        "Using the if prop on EntityLayout.Route",
+        "Using the filterBy prop",
+        "Using the annotation prop",
+        "Using the condition prop"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which component is the standard card wrapper in Backstage?",
+      "o": [
+        "Card",
+        "InfoCard",
+        "EntityCard",
+        "DataCard"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which component is used for sidebar navigation items?",
+      "o": [
+        "SidebarItem",
+        "MenuItem",
+        "NavItem",
+        "SidebarLink"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "How do you customize the Backstage theme palette?",
+      "o": [
+        "By editing the CSS variables",
+        "By using createTheme from @material-ui/core",
+        "By modifying app-config.yaml",
+        "By setting theme properties in App.tsx"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "What is the recommended way to share code between frontend and backend plugins?",
+      "o": [
+        "Duplicating the code",
+        "Using a common shared package",
+        "Using global variables",
+        "Using symlinks"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "Which styling approach is idiomatic for Backstage plugins using Material UI?",
+      "o": [
+        "CSS modules",
+        "makeStyles from @material-ui/core/styles",
+        "Styled components",
+        "Inline styles"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "How do you add a custom page to the Backstage sidebar?",
+      "o": [
+        "<SidebarItem icon={Icon} to=\"path\" text=\"Label\" />",
+        "<SidebarLink to=\"path\" label=\"Label\" />",
+        "<MenuItem icon={Icon} path=\"path\" title=\"Label\" />",
+        "<NavItem route=\"path\" label=\"Label\" />"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Customizing Backstage",
+      "q": "What is the difference between a frontend and backend plugin?",
+      "o": [
+        "Frontend uses JavaScript, backend uses TypeScript",
+        "Frontend provides UI components, backend provides API endpoints",
+        "Frontend runs in Docker, backend runs natively",
+        "Frontend is configured in YAML, backend in code"
+      ],
+      "a": 1
+    }
+  ]
+}

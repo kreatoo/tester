@@ -1,0 +1,334 @@
+const EXAM_FILES = ['bca.json', 'bca2.json', 'capa.json']
+const EXAM_DIR = 'jsons/'
+
+function esc(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+let config = null
+let questions = []
+let currentIndex = 0
+let answers = {}
+let flagged = {}
+let currentFilter = 'all'
+let timer = null
+let timeLeft = 0
+let totalTime = 0
+let examActive = false
+let currentFile = ''
+
+document.addEventListener('DOMContentLoaded', () => populateExamSelector())
+
+function populateExamSelector() {
+  const sel = document.getElementById('exam-select')
+  EXAM_FILES.forEach(f => {
+    const opt = document.createElement('option')
+    opt.value = f
+    const label = f.replace(/\.json$/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+    opt.textContent = label
+    sel.appendChild(opt)
+  })
+  document.getElementById('start-screen').style.display = 'none'
+  if (EXAM_FILES.length > 0) loadConfig(EXAM_FILES[0])
+}
+
+function loadConfig(file) {
+  currentFile = file
+  document.getElementById('loading-screen').style.display = 'block'
+  document.getElementById('start-screen').style.display = 'none'
+
+  fetch(EXAM_DIR + file)
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`)
+      return r.json()
+    })
+    .then(data => {
+      config = data
+      document.getElementById('loading-screen').style.display = 'none'
+      document.getElementById('start-screen').style.display = 'block'
+      initUI()
+    })
+    .catch(err => {
+      document.getElementById('loading-screen').style.display = 'none'
+      document.getElementById('error-screen').style.display = 'block'
+      document.getElementById('error-message').textContent =
+        `Failed to load "${EXAM_DIR + file}": ${err.message}. Make sure the file exists in the jsons/ folder and serve via a local HTTP server.`
+    })
+}
+
+function initUI() {
+  document.getElementById('header-title').textContent = config.shortTitle || config.title
+  document.getElementById('exam-title').textContent = config.title
+  document.getElementById('exam-desc').textContent = config.description || `${config.questions.length} questions.`
+  document.getElementById('time-limit').value = config.defaultTimeLimit || 60
+
+  const countSelect = document.getElementById('question-count')
+  countSelect.innerHTML = ''
+  const opts = config.countOptions || [config.questions.length]
+  opts.forEach(c => {
+    const opt = document.createElement('option')
+    opt.value = c
+    const label = c >= config.questions.length ? `${config.questions.length} (all)` : c
+    opt.textContent = label
+    if (c === (config.defaultCount || config.questions.length)) opt.selected = true
+    countSelect.appendChild(opt)
+  })
+}
+
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]]
+  }
+  return arr
+}
+
+function startExam() {
+  const count = parseInt(document.getElementById('question-count').value)
+  const minutes = parseInt(document.getElementById('time-limit').value)
+  totalTime = minutes * 60
+  timeLeft = totalTime
+
+  const shuffled = shuffleArray([...config.questions])
+  questions = shuffled.slice(0, count)
+
+  currentIndex = 0
+  answers = {}
+  flagged = {}
+  currentFilter = 'all'
+
+  document.getElementById('start-screen').style.display = 'none'
+  document.getElementById('exam-view').style.display = 'block'
+  document.getElementById('results-view').style.display = 'none'
+  document.getElementById('total-q').textContent = questions.length
+
+  updateTimer()
+  if (timer) clearInterval(timer)
+  timer = setInterval(tick, 1000)
+
+  examActive = true
+  renderQuestionGrid()
+  showQuestion(0)
+}
+
+function tick() {
+  timeLeft--
+  updateTimer()
+  if (timeLeft <= 0) {
+    clearInterval(timer)
+    submitExam()
+  }
+}
+
+function updateTimer() {
+  const m = Math.floor(timeLeft / 60)
+  const s = timeLeft % 60
+  const el = document.getElementById('timer')
+  el.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
+  el.className = timeLeft < 60 ? 'warning' : ''
+}
+
+function showQuestion(index) {
+  currentIndex = index
+  const q = questions[index]
+  document.getElementById('current-q').textContent = index + 1
+  document.getElementById('section-label').textContent = q.section
+  document.getElementById('progress-fill').style.width = `${((index + 1) / questions.length) * 100}%`
+  document.getElementById('question-text').textContent = `${index + 1}. ${q.q}`
+
+  const flagBtn = document.getElementById('flag-btn')
+  if (flagged[index]) {
+    flagBtn.classList.add('flagged')
+    flagBtn.innerHTML = '⚑ Flagged'
+  } else {
+    flagBtn.classList.remove('flagged')
+    flagBtn.innerHTML = '⚑ Flag'
+  }
+
+  const opts = document.getElementById('options')
+  opts.innerHTML = ''
+  const labels = ['A', 'B', 'C', 'D']
+  q.o.forEach((opt, i) => {
+    const div = document.createElement('div')
+    div.className = 'option' + (answers[index] === i ? ' selected' : '')
+    const codeClass = opt.includes('\n') ? ' code' : ''
+    div.innerHTML = `<span class="option-letter">${labels[i]}.</span><span class="option-text${codeClass}">${esc(opt)}</span>`
+    div.onclick = () => selectOption(index, i)
+    opts.appendChild(div)
+  })
+
+  document.getElementById('prev-btn').disabled = index === 0
+  document.getElementById('next-btn').disabled = index === questions.length - 1
+
+  updateQuestionGrid()
+  updateFlaggedCount()
+}
+
+function selectOption(qIdx, optIdx) {
+  answers[qIdx] = optIdx
+  if (currentFilter !== 'all') renderQuestionGrid()
+  showQuestion(currentIndex)
+}
+
+function toggleFlag() {
+  if (flagged[currentIndex]) {
+    delete flagged[currentIndex]
+  } else {
+    flagged[currentIndex] = true
+  }
+  if (currentFilter !== 'all') renderQuestionGrid()
+  showQuestion(currentIndex)
+}
+
+function nextQuestion() {
+  const next = findNext(currentIndex, 1)
+  if (next !== null) showQuestion(next)
+}
+
+function prevQuestion() {
+  const prev = findNext(currentIndex, -1)
+  if (prev !== null) showQuestion(prev)
+}
+
+function findNext(from, dir) {
+  if (currentFilter === 'all') {
+    const next = from + dir
+    return next >= 0 && next < questions.length ? next : null
+  }
+  let i = from + dir
+  while (i >= 0 && i < questions.length) {
+    if (currentFilter === 'unanswered' && answers[i] === undefined) return i
+    if (currentFilter === 'flagged' && flagged[i]) return i
+    i += dir
+  }
+  return null
+}
+
+function setFilter(filter) {
+  currentFilter = filter
+  document.querySelectorAll('.filter-bar button').forEach(b => b.classList.remove('active'))
+  document.getElementById(`filter-${filter}`).classList.add('active')
+  renderQuestionGrid()
+  if (filter === 'unanswered' && answers[currentIndex] !== undefined) {
+    const first = findFirstInFilter()
+    showQuestion(first !== null ? first : currentIndex)
+  } else if (filter === 'flagged' && !flagged[currentIndex]) {
+    const first = findFirstInFilter()
+    showQuestion(first !== null ? first : currentIndex)
+  } else {
+    showQuestion(currentIndex)
+  }
+}
+
+function findFirstInFilter() {
+  if (currentFilter === 'all') return 0
+  for (let i = 0; i < questions.length; i++) {
+    if (currentFilter === 'unanswered' && answers[i] === undefined) return i
+    if (currentFilter === 'flagged' && flagged[i]) return i
+  }
+  return null
+}
+
+function renderQuestionGrid() {
+  const grid = document.getElementById('question-grid')
+  grid.innerHTML = ''
+  const filtered = getFilteredIndices()
+  if (filtered.length === 0) {
+    const msg = document.createElement('div')
+    msg.textContent = currentFilter === 'flagged' ? 'No flagged questions.' : 'No unanswered questions.'
+    msg.style.cssText = 'color:#999;font-size:14px;padding:20px;text-align:center;width:100%'
+    grid.appendChild(msg)
+    return
+  }
+  filtered.forEach(i => {
+    const dot = document.createElement('div')
+    dot.className = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
+    dot.textContent = i + 1
+    dot.onclick = () => showQuestion(i)
+    grid.appendChild(dot)
+  })
+}
+
+function updateQuestionGrid() {
+  const dots = document.querySelectorAll('.q-dot')
+  const filtered = getFilteredIndices()
+  dots.forEach((dot, idx) => {
+    const i = filtered[idx]
+    dot.className = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
+  })
+}
+
+function getFilteredIndices() {
+  if (currentFilter === 'all') return questions.map((_, i) => i)
+  if (currentFilter === 'unanswered') return questions.map((_, i) => i).filter(i => answers[i] === undefined)
+  if (currentFilter === 'flagged') return questions.map((_, i) => i).filter(i => flagged[i])
+  return questions.map((_, i) => i)
+}
+
+function updateFlaggedCount() {
+  const count = Object.keys(flagged).length
+  document.getElementById('flagged-count').textContent = count > 0 ? `${count} flagged` : ''
+}
+
+function submitExam() {
+  examActive = false
+  clearInterval(timer)
+  document.getElementById('exam-view').style.display = 'none'
+  document.getElementById('results-view').style.display = 'block'
+
+  let correct = 0
+  const sectionStats = {}
+
+  questions.forEach((q, i) => {
+    if (!sectionStats[q.section]) sectionStats[q.section] = { correct: 0, total: 0 }
+    sectionStats[q.section].total++
+    if (answers[i] === q.a) {
+      correct++
+      sectionStats[q.section].correct++
+    }
+  })
+
+  const pct = Math.round((correct / questions.length) * 100)
+  document.getElementById('score-pct').textContent = `${pct}%`
+  document.getElementById('score-detail').textContent = `${correct} / ${questions.length} correct`
+
+  const bar = document.getElementById('score-bar-fill')
+  bar.style.width = `${pct}%`
+  bar.className = 'score-fill' + (pct >= 70 ? ' good' : pct >= 50 ? ' ok' : ' bad')
+
+  const bd = document.getElementById('section-breakdown')
+  bd.innerHTML = '<h3 style="margin-bottom:8px">Section Breakdown</h3>'
+  Object.entries(sectionStats).forEach(([section, stats]) => {
+    const spct = Math.round((stats.correct / stats.total) * 100)
+    bd.innerHTML += `<div class="section-row"><span class="label">${section}</span><span class="score">${stats.correct}/${stats.total} (${spct}%)</span></div>`
+  })
+
+  const rl = document.getElementById('review-list')
+  rl.innerHTML = ''
+  const labels = ['A', 'B', 'C', 'D']
+  questions.forEach((q, i) => {
+    const chosen = answers[i]
+    const isCorrect = chosen === q.a
+    const div = document.createElement('div')
+    div.className = 'review-item'
+    let html = `<div class="q">${i + 1}. ${q.q} <span style="font-size:12px;color:#888">— ${q.section}</span>`
+    if (flagged[i]) html += `<span class="flag-badge">⚑ Flagged</span>`
+    html += '</div>'
+    q.o.forEach((opt, j) => {
+      const cls = j === q.a ? 'correct-answer-text' : (j === chosen && !isCorrect ? 'wrong-answer-text' : '')
+      const marker = j === q.a ? ' ✓' : ''
+      const chosenMarker = j === chosen ? ' (Your answer)' : ''
+      html += `<div class="a ${cls}"><span class="label">${labels[j]}.</span><span class="opt-text"> ${esc(opt)}</span>${marker}${chosenMarker}</div>`
+    })
+    html += `<div style="margin-top:8px;font-weight:600;color:${isCorrect ? '#2e7d32' : '#c62828'}">${isCorrect ? 'Correct' : 'Incorrect'}</div>`
+    div.innerHTML = html
+    rl.appendChild(div)
+  })
+}
+
+function restartExam() {
+  document.getElementById('start-screen').style.display = 'block'
+  document.getElementById('exam-view').style.display = 'none'
+  document.getElementById('results-view').style.display = 'none'
+  clearInterval(timer)
+}
