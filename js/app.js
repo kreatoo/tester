@@ -213,7 +213,8 @@ function showQuestion(index) {
   document.getElementById('current-q').textContent = index + 1
   document.getElementById('section-label').textContent = q.section
   document.getElementById('progress-fill').style.width = `${((index + 1) / questions.length) * 100}%`
-  document.getElementById('question-text').textContent = `${index + 1}. ${q.q}`
+  const codeClass = q.q.includes('\n') ? ' code' : ''
+  document.getElementById('question-text').innerHTML = `<span class="option-text${codeClass}">${esc(`${index + 1}. ${q.q}`)}</span>`
 
   const flagBtn = document.getElementById('flag-btn')
   if (flagged[index]) {
