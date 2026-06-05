@@ -1,4 +1,4 @@
-const EXAM_FILES = ['bca.json', 'bca2.json', 'capa.json', 'otca.json']
+const EXAM_FILES = ['bca.json', 'bca2.json', 'capa.json', 'otca.json', 'kca.json', 'kca2.json']
 const EXAM_DIR = 'jsons/'
 let customExams = {}
 let nextCustomId = 0

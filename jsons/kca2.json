@@ -1,0 +1,670 @@
+{
+  "title": "KCA Practice Exam II",
+  "shortTitle": "KCA Practice Exam II",
+  "description": "60 multiple-choice questions covering all six CNCF Kyverno Certified Associate domains, featuring scenario and code-based questions.",
+  "defaultTimeLimit": 90,
+  "defaultCount": 60,
+  "countOptions": [60, 30, 15],
+  "questions": [
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Given:\n```\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingWebhookConfiguration\nmetadata:\n  name: kyverno-resource-validating-webhook-cfg\nwebhooks:\n- clientConfig:\n    service:\n      name: kyverno-svc\n      namespace: kyverno\n      path: /validate\n  rules:\n  - operations: [\"CREATE\", \"UPDATE\"]\n    apiGroups: [\"*\"]\n    apiVersions: [\"*\"]\n    resources: [\"*\"]\n```\nWhich of the following best describes Kyverno's architecture based on this webhook configuration?",
+      "o": [
+        "An admission controller that evaluates policies as ValidatingWebhookConfigurations and MutatingWebhookConfigurations",
+        "A sidecar container that intercepts network traffic",
+        "A CLI tool that runs outside the cluster",
+        "A Kubernetes scheduler plugin"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Which resource type applies Kyverno policies across all namespaces?",
+      "o": [
+        "Policy",
+        "ClusterPolicy",
+        "GlobalPolicy",
+        "NamespacePolicy"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Given the YAML:\n```\napiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata:\n  name: require-labels\nspec:\n  rules:\n  - name: check-labels\n    match:\n      resources:\n        kinds:\n        - Pod\n```\nWhat does the `match.resources.kinds: [Pod]` declaration do?",
+      "o": [
+        "Applies the rule only to Pod resources",
+        "Applies the rule to Pods and all Pod controller resources",
+        "Applies the rule to all resources except Pods",
+        "Applies the rule only to Pods in the default namespace"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "What happens when `validationFailureAction` is set to `Audit` in a Kyverno policy?",
+      "o": [
+        "Non-compliant resources are blocked",
+        "Non-compliant resources are allowed but violations are reported",
+        "The policy is disabled",
+        "The policy only applies to existing resources"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Given:\n```\nspec:\n  validationFailureAction: Enforce\n  rules:\n  - name: require-cpu-limits\n    validate:\n      pattern:\n        spec:\n          containers:\n          - resources:\n              limits:\n                cpu: \"?*\"\n```\nWhat does the `?*` wildcard in the pattern enforce?",
+      "o": [
+        "The cpu field must be present and non-empty",
+        "The cpu field is optional",
+        "The cpu value must be exactly the string ?*",
+        "The cpu field must match a regex pattern"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "What is the difference between a ValidatingWebhookConfiguration and a MutatingWebhookConfiguration in the context of Kyverno?",
+      "o": [
+        "Validating webhooks run before mutating webhooks",
+        "Mutating webhooks run before validating webhooks",
+        "They run in parallel",
+        "Only one type is used depending on the policy mode"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: exclude-kube-system\n    match:\n      resources:\n        kinds:\n        - Pod\n    exclude:\n      resources:\n        namespaces:\n        - kube-system\n```\nWhat does the `exclude` block do in this rule?",
+      "o": [
+        "Prevents the rule from evaluating Pods in kube-system",
+        "Removes the rule from the policy",
+        "Inverts the match logic",
+        "Disables the rule for 24 hours"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "What Kubernetes admission webhook lifecycle stages does Kyverno participate in?",
+      "o": [
+        "Only the validating stage",
+        "Both mutating and validating stages",
+        "Only the mutating stage",
+        "Neither — Kyverno uses a separate mechanism"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Which field in a Kyverno policy specifies whether the policy applies cluster-wide or namespace-scoped?",
+      "o": [
+        "The apiVersion field",
+        "The kind field (Policy vs ClusterPolicy)",
+        "The spec.scope field",
+        "The metadata.namespace field"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "Given:\n```\napiVersion: kyverno.io/v1\nkind: Policy\nmetadata:\n  name: pod-security\n  namespace: production\nspec:\n  rules:\n  - name: no-latest-tag\n```\nWhat is the scope of this Policy resource?",
+      "o": [
+        "Applies only in the production namespace",
+        "Applies cluster-wide",
+        "Applies only to the default namespace",
+        "Applies to all namespaces except kube-system"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Fundamentals of Kyverno",
+      "q": "What is the primary role of a MutatingWebhookConfiguration registered by Kyverno?",
+      "o": [
+        "To reject non-compliant resources",
+        "To modify resources before they are persisted in etcd",
+        "To audit existing resources in the cluster",
+        "To generate network policies"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Which Helm command correctly adds the Kyverno repository and installs it?",
+      "o": [
+        "helm repo add kyverno https://kyverno.github.io/kyverno/ && helm install kyverno kyverno/kyverno --namespace kyverno --create-namespace",
+        "helm install kyverno https://kyverno.github.io/kyverno/",
+        "kubectl apply -f https://kyverno.io/install.yaml",
+        "apt install kyverno"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "To configure Kyverno for high availability with multiple replicas and anti-affinity, which Helm values would you set?",
+      "o": [
+        "--set replicaCount=3 --set podAntiAffinity.preferredDuringSchedulingIgnoredDuringExecution[0].weight=100",
+        "--set ha.enabled=true --set replicas=3",
+        "--set highAvailability=true --set podCount=3",
+        "--set replicaCount=3 --set topologySpreadConstraints=1"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "What port does Kyverno's admission webhook server listen on by default?",
+      "o": [
+        "8080",
+        "8443",
+        "9443",
+        "6443"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "What port does the Kyverno cleanup controller serve its health and metrics endpoints on?",
+      "o": [
+        "9443",
+        "8002",
+        "8080",
+        "9090"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Which endpoints are available on the Kyverno cleanup controller's port (8002)?",
+      "o": [
+        "/healthz and /readyz",
+        "/metrics and /healthz",
+        "/readyz and /livez",
+        "/admit and /validate"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Given:\n```\nreplicaCount: 3\npodAntiAffinity:\n  preferredDuringSchedulingIgnoredDuringExecution:\n  - weight: 100\n    podAffinityTerm:\n      labelSelector:\n        matchLabels:\n          app.kubernetes.io/name: kyverno\n      topologyKey: kubernetes.io/hostname\n```\nWhat is the purpose of the `podAntiAffinity` configuration?",
+      "o": [
+        "Ensures Kyverno pods are scheduled on different nodes for HA",
+        "Ensures Kyverno pods are scheduled on the same node",
+        "Prevents Kyverno from running on control-plane nodes",
+        "Ensures Kyverno uses dedicated nodes"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Which Kyverno controller is responsible for handling admission review requests?",
+      "o": [
+        "Background Controller",
+        "Cleanup Controller",
+        "Admission Controller",
+        "Reports Controller"
+      ],
+      "a": 2
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "How can you view the Custom Resource Definitions (CRDs) installed by Kyverno?",
+      "o": [
+        "kubectl get crd | grep kyverno",
+        "kubectl get kyverno crds",
+        "helm show crds kyverno/kyverno",
+        "kyverno crd list"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Which of the following correctly sets controller-level flags when installing Kyverno via Helm using --set?",
+      "o": [
+        "--set 'extraArgs={--maxQueuedEvents=1000,--webhookTimeout=15}'",
+        "--set 'controller.args={maxQueuedEvents: 1000}'",
+        "--set 'kyverno.flags=--maxQueuedEvents 1000'",
+        "--set 'controllerConfig.args=--maxQueuedEvents=1000'"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "Which of the following is a best practice for upgrading Kyverno in a production cluster?",
+      "o": [
+        "Check the Helm chart release notes for breaking changes and CRD migrations",
+        "Always upgrade to the latest version without reading release notes",
+        "Delete and reinstall Kyverno with fresh CRDs",
+        "Upgrade Kyverno by modifying the deployment directly"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Installation, Configuration, and Upgrades",
+      "q": "What RBAC resources does Kyverno create during installation to interact with the Kubernetes API?",
+      "o": [
+        "ClusterRoles and ClusterRoleBindings for view, edit, and admin access",
+        "ClusterRoles and ClusterRoleBindings for its controllers to watch and mutate resources",
+        "Only ServiceAccounts with no permissions",
+        "RoleBindings in every namespace"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "What command tests Kyverno policies against resources locally without needing a Kubernetes cluster?",
+      "o": [
+        "kyverno apply policy.yaml --resource resource.yaml",
+        "kyverno test .",
+        "kyverno validate policy.yaml",
+        "kyverno run policy.yaml"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "Given a test directory with the following structure:\n```\ntests/\n├── policy.yaml\n├── resource.yaml\n└── kyverno-test.yaml\n```\nWhat command runs all tests in this directory?",
+      "o": [
+        "kyverno apply .",
+        "kyverno test .",
+        "kyverno run .",
+        "kyverno check ."
+      ],
+      "a": 1
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "What does the `kyverno jp` command do?",
+      "o": [
+        "Generates JSON patches for mutate rules",
+        "Parses and tests JMESPath expressions from the command line",
+        "Creates JSON policy documents",
+        "Joins multiple YAML files into one"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "Given the JMESPath expression `request.object.metadata.labels | length(@)`, what does `kyverno jp` return when evaluated against a Pod with labels `{app: nginx, env: prod}`?",
+      "o": [
+        "app, env",
+        "2",
+        "{app: nginx, env: prod}",
+        "nginx, prod"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "How would you integrate Kyverno CLI into a CI/CD pipeline?",
+      "o": [
+        "Run 'kyverno apply' to validate resources against policies before deployment to catch violations early",
+        "Install Kyverno as a cluster dependency in the CI pipeline",
+        "Run 'kyverno install' to set up the CLI in the pipeline",
+        "Kyverno CLI cannot be used in CI/CD pipelines"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "What is the purpose of the `--cluster` flag with `kyverno apply`?",
+      "o": [
+        "Applies policies to a cluster using the current kubeconfig context",
+        "Runs apply against a local file that contains cluster resources",
+        "Creates a new Kubernetes cluster",
+        "Connects to multiple clusters simultaneously"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Kyverno CLI",
+      "q": "What format does the `kyverno test` command expect for the test manifest file?",
+      "o": [
+        "A JSON file listing test cases",
+        "A YAML file with test definitions including policy name, resource, and expected result",
+        "A shell script with test assertions",
+        "A plain text file with test descriptions"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Applying Policies",
+      "q": "Given:\n```\nspec:\n  validationFailureAction: Enforce\n  rules:\n  - name: require-labels\n    match:\n      resources:\n        kinds:\n        - Pod\n```\nWhat happens when a Pod without required labels is submitted to this policy?",
+      "o": [
+        "The Pod is created but a violation is logged",
+        "The Pod is rejected by the admission webhook",
+        "The Pod is created with default labels added",
+        "The Pod is created and the policy is ignored"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Applying Policies",
+      "q": "After running `kubectl get policyreport -A`, what would you expect to see?",
+      "o": [
+        "A list of all policies installed in the cluster",
+        "A list of policy evaluation results per namespace, showing pass/fail per resource",
+        "A list of all Kyverno pods and their status",
+        "A list of admission webhook configurations"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Applying Policies",
+      "q": "What is the recommended strategy for rolling out a new Kyverno policy in production?",
+      "o": [
+        "Set to Enforce immediately to catch violations",
+        "Start in Audit mode, review violations via PolicyReports, then switch to Enforce",
+        "Apply the policy only to the kube-system namespace first",
+        "No rollout strategy is needed — policies are always safe"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Applying Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: deployment-restrictions\n    match:\n      resources:\n        kinds:\n        - Deployment\n        selector:\n          matchLabels:\n            environment: production\n```\nWhich Deployments does this rule match?",
+      "o": [
+        "All Deployments in the cluster",
+        "Only Deployments with the label 'environment: production'",
+        "Only Deployments in namespaces named 'production'",
+        "Only Deployments without labels"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Applying Policies",
+      "q": "What is the difference between `match` and `exclude` in a Kyverno rule?",
+      "o": [
+        "match selects which resources the rule applies to; exclude removes resources from those matched",
+        "match is for namespaces, exclude is for kinds",
+        "match applies to admission requests, exclude applies to background scans",
+        "There is no difference — they are aliases"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Applying Policies",
+      "q": "Which component runs background scans on existing resources that were created before a policy was applied?",
+      "o": [
+        "Admission Controller",
+        "Background Controller",
+        "Generate Controller",
+        "Cleanup Controller"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: add-resource-limits\n    match:\n      resources:\n        kinds:\n        - Pod\n    mutate:\n      patchStrategicMerge:\n        spec:\n          containers:\n          - (name): \"*\"\n            resources:\n              limits:\n                cpu: \"500m\"\n                memory: \"256Mi\"\n              requests:\n                cpu: \"200m\"\n                memory: \"128Mi\"\n```\nIn this mutate rule using strategic merge patch, what happens when the anchor `(name): \"*\"` is used?",
+      "o": [
+        "The rule adds resource limits/requests to all containers in the Pod",
+        "The rule replaces the entire Pod spec",
+        "The rule only applies to containers named '*'",
+        "The rule deletes existing resource limits"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "What is the difference between strategic merge patch and JSON Patch (patchesJson6902) in mutate rules?",
+      "o": [
+        "Strategic merge patch is declarative overlay; JSON Patch uses add/replace/remove operations with JSON paths",
+        "JSON Patch is declarative; strategic merge patch uses operations",
+        "They are identical in functionality",
+        "Strategic merge patch only works with Deployments"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nvalidate:\n  deny:\n    conditions:\n      any:\n      - key: \"{{ request.object.metadata.labels.\"app\" }}\"\n        operator: Equals\n        value: \"evil-app\"\n```\nWhat does this deny rule with conditions do?",
+      "o": [
+        "Denies any resource that has a label 'app' equal to 'evil-app'",
+        "Denies all resources in the cluster",
+        "Allows only resources with label 'evil-app'",
+        "Denies resources that don't have the app label"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\ngenerate:\n  kind: NetworkPolicy\n  name: default-deny\n  namespace: \"{{ request.object.metadata.name }}\"\n  synchronize: true\n  data:\n    spec:\n      podSelector: {}\n      policyTypes:\n      - Ingress\n      - Egress\n```\nWhat does this generate rule do?",
+      "o": [
+        "Creates a default-deny NetworkPolicy in every new namespace",
+        "Creates a NetworkPolicy named 'default-deny' for each new Pod",
+        "Updates existing NetworkPolicies to deny all traffic",
+        "Generates a deny rule for the cleanup controller"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: cel-validation\n    validate:\n      cel:\n        expressions:\n        - expression: \"object.spec.replicas >= 3 && object.spec.replicas <= 10\"\n          message: \"Replicas must be between 3 and 10\"\n```\nWhat does this CEL expression enforce?",
+      "o": [
+        "That the resource has exactly 3 replicas",
+        "That the replicas field is between 3 and 10 inclusive",
+        "That the replicas field is greater than 10",
+        "That the replicas field is less than 3"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Writing Policies",
+      "q": "In a CEL expression within Kyverno, how is the resource being evaluated accessed?",
+      "o": [
+        "Through the `object` variable",
+        "Through the `resource` variable",
+        "Through the `request.object` path",
+        "Through the `target` variable"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\ncontext:\n- name: allowedRegistries\n  configMap:\n    name: registry-allowlist\n    namespace: kyverno\n```\nWhat does this context block do?",
+      "o": [
+        "Fetches data from a ConfigMap named 'registry-allowlist' in the kyverno namespace and stores it in the variable 'allowedRegistries'",
+        "Creates a new ConfigMap named 'registry-allowlist'",
+        "Deletes the ConfigMap named 'registry-allowlist'",
+        "Checks if a ConfigMap exists"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "After loading a ConfigMap into a context variable named `allowedRegistries`, how do you reference `allowedRegistries.data.registries` in a Kyverno policy expression?",
+      "o": [
+        "{{ allowedRegistries.data.registries }}",
+        "{{ context.allowedRegistries.data.registries }}",
+        "{{ $allowedRegistries.data.registries }}",
+        "${allowedRegistries.data.registries}"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nforeach:\n- list: \"{{ request.object.spec.containers }}\"\n  pattern:\n    securityContext:\n      runAsNonRoot: true\n```\nWhat does this foreach declaration do?",
+      "o": [
+        "Iterates over each container in the Pod and validates runAsNonRoot is true",
+        "Iterates over each Pod in the namespace",
+        "Applies the rule to all containers in the cluster",
+        "Iterates over all namespaces in the cluster"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: generate-ns-quota\n    match:\n      resources:\n        kinds:\n        - Namespace\n    generate:\n      kind: ResourceQuota\n      name: ns-quota\n      namespace: \"{{ request.object.metadata.name }}\"\n      synchronize: true\n      data:\n        spec:\n          hard:\n            limits.cpu: \"10\"\n            limits.memory: 20Gi\n```\nWhat is the purpose of the `synchronize: true` flag in this generate rule?",
+      "o": [
+        "Synchronizes the generated resource with the source, updating it if the source changes",
+        "Synchronizes the policy across multiple clusters",
+        "Synchronizes the Kyverno controller time",
+        "Synchronizes the policy with the Kubernetes API server"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nverifyImages:\n- imageReferences:\n  - \"ghcr.io/myorg/*\"\n  attestors:\n  - count: 1\n    entries:\n    - keys:\n        publicKeys: |-\n          -----BEGIN PUBLIC KEY-----\n          ...\n          -----END PUBLIC KEY-----\n```\nWhat does this verifyImages rule do?",
+      "o": [
+        "Verifies that images from ghcr.io/myorg/* are signed by the specified public key",
+        "Verifies that images are pulled from ghcr.io",
+        "Checks that images have no vulnerabilities\nand are from approved registries",
+        "Verifies image sizes are within limits"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given a Pod with a deployment controller, how does Kyverno's autogen feature handle a validate rule targeting Pods?",
+      "o": [
+        "It automatically generates equivalent rules for Deployment, StatefulSet, DaemonSet, and other Pod controllers",
+        "It ignores controllers and only applies to bare Pods",
+        "It creates a new ClusterPolicy for each controller",
+        "It modifies the Deployment's pod template spec directly"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: add-annotation\n    mutate:\n      patchesJson6902:\n      - path: \"/metadata/annotations/monitoring\"\n        op: add\n        value: \"true\"\n    target:\n      apiVersion: v1\n      kind: Namespace\n```\nWhat does the `target` field in this patchesJson6902 mutation use to identify resources?",
+      "o": [
+        "A combination of apiVersion, kind, and name",
+        "Only the resource name",
+        "Only the resource kind",
+        "A UUID assigned by Kyverno"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Using JSON Patch (RFC 6902), which operation adds a new label to a resource?",
+      "o": [
+        "{\"op\": \"add\", \"path\": \"/metadata/labels/env\", \"value\": \"production\"}",
+        "{\"op\": \"create\", \"path\": \"/metadata/labels/env\", \"value\": \"production\"}",
+        "{\"op\": \"insert\", \"path\": \"/metadata/labels\", \"value\": \"env=production\"}",
+        "{\"op\": \"replace\", \"path\": \"/metadata/labels/env\", \"value\": \"production\"}"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nvalidate:\n  pattern:\n    spec:\n      containers:\n      - (name): \"*\"\n        image: \"*\"\n```\nWhat is the purpose of the conditional anchor `(name)` in this Kyverno validate pattern?",
+      "o": [
+        "The pattern is only evaluated if the key exists in the resource",
+        "The key is required and must match exactly",
+        "The key is optional and can be omitted",
+        "The key triggers a mutation instead of validation"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\napiVersion: kyverno.io/v2\nkind: CleanupPolicy\nmetadata:\n  name: cleanup-old-pods\n  namespace: default\nspec:\n  schedule: \"0 0 * * *\"\n  selection:\n    resources:\n      kinds:\n      - Pod\n      selector:\n        matchLabels:\n          app: temp-job\n  conditions:\n    any:\n    - key: \"{{ target.metadata.creationTimestamp }}\"\n      operator: OlderThan\n      value: 24h\n```\nWhat does this CleanupPolicy do?",
+      "o": [
+        "Deletes Pods with label 'app: temp-job' that are older than 24 hours, running daily at midnight",
+        "Deletes all Pods in the default namespace daily",
+        "Creates a backup of Pods older than 24 hours",
+        "Prevents Pods from being created with label 'app: temp-job'"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Policy Management",
+      "q": "What variable is used to reference the target resource in a CleanupPolicy's conditions?",
+      "o": [
+        "{{ request.object }}",
+        "{{ target }}",
+        "{{ resource }}",
+        "{{ cleanup.target }}"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given a mutate rule with patchesJson6902, which JSON Patch operation would you use to remove a container's securityContext?",
+      "o": [
+        "{\"op\": \"remove\", \"path\": \"/spec/containers/0/securityContext\"}",
+        "{\"op\": \"delete\", \"path\": \"/spec/containers/0/securityContext\"}",
+        "{\"op\": \"replace\",\n\"path\": \"/spec/containers/0/securityContext\",\n\"value\": null}",
+        "{\"op\": \"remove\", \"path\": \"/spec/containers/0\"}"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\nspec:\n  rules:\n  - name: check-prod-env\n    match:\n      resources:\n        kinds:\n        - Pod\n    preconditions:\n      any:\n      - key: \"{{ request.object.metadata.namespace }}\"\n        operator: Equals\n        value: production\n    validate:\n      pattern:\n        spec:\n          containers:\n          - resources:\n              limits:\n                memory: \"?*\"\n```\nWhat is the purpose of the `preconditions` block in this rule?",
+      "o": [
+        "To define required software prerequisites",
+        "To specify conditions that must be true before the rule is evaluated",
+        "To set the order in which rules are processed",
+        "To define the output format of the rule"
+      ],
+      "a": 1
+    },
+    {
+      "section": "Policy Management",
+      "q": "Given:\n```\napiVersion: kyverno.io/v2\nkind: PolicyException\nmetadata:\n  name: allow-monitoring\n  namespace: monitoring\nspec:\n  exceptions:\n  - policyName: require-resource-limits\n    ruleNames:\n    - check-limits\n  match:\n    resources:\n      kinds:\n      - Pod\n      namespaces:\n      - monitoring\n```\nWhat does this PolicyException do?",
+      "o": [
+        "Exempts Pods in the monitoring namespace from the 'check-limits' rule of the 'require-resource-limits' policy",
+        "Creates a new exception policy for the entire cluster",
+        "Permanently deletes the 'require-resource-limits' policy",
+        "Applies the 'require-resource-limits' policy only to monitoring"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Policy Management",
+      "q": "What Kubernetes resource aggregates policy results across all namespaces?",
+      "o": [
+        "ClusterPolicyReport",
+        "PolicyReport",
+        "PolicyViolation",
+        "ClusterPolicyResult"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Policy Management",
+      "q": "Given:\n```\napiVersion: monitoring.coreos.com/v1\nkind: ServiceMonitor\nmetadata:\n  name: kyverno-servicemonitor\n  namespace: kyverno\nspec:\n  endpoints:\n  - interval: 30s\n    path: /metrics\n    port: metrics\n  selector:\n    matchLabels:\n      app.kubernetes.io/name: kyverno\n```\nHow does Kyverno expose its metrics for monitoring by tools like Prometheus?",
+      "o": [
+        "Through a /metrics HTTP endpoint on the admission controller port (9443)",
+        "Through the Kubernetes API server",
+        "Through a separate metrics exporter sidecar",
+        "Through systemd journal logs"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Policy Management",
+      "q": "When should you use a PolicyException instead of modifying a policy's exclude block?",
+      "o": [
+        "When a temporary, specific exemption is needed without changing the policy definition",
+        "Always — exclude blocks are deprecated",
+        "When the exemption should apply cluster-wide",
+        "PolicyException is only for audit mode policies"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Writing Policies",
+      "q": "Given:\n```\ncontext:\n- name: allowedRegistries\n  configMap:\n    name: registry-allowlist\n    namespace: kyverno\nrules:\n- name: check-registry\n  validate:\n    pattern:\n      spec:\n        containers:\n        - image: \"{{ allowedRegistries.data.registries | split(\",\") | contains(@, request.object.spec.containers[0].image) ? 'allowed' : 'denied' }}\"\n```\nWhat does the JMESPath expression `allowedRegistries.data.registries | split(\",\")` do inside this rule?",
+      "o": [
+        "Splits the comma-separated registry list from the ConfigMap into an array for comparison",
+        "Splits the image name by comma characters",
+        "Returns:\n```yaml\nregistries:\n- docker.io\n- gcr.io\n- ghcr.io\n```",
+        "Counts the number of registries in the ConfigMap"
+      ],
+      "a": 0
+    },
+    {
+      "section": "Policy Management",
+      "q": "What command would you run to view ClusterPolicyReports?",
+      "o": [
+        "kubectl get clusterpolicyreports",
+        "kubectl get clusterpolicyreport",
+        "kubectl get cpreport",
+        "kubectl get clusterpolicies"
+      ],
+      "a": 0
+    }
+  ]
+}
