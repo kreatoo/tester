@@ -507,7 +507,7 @@
       "o": [
         "Verifies that images from ghcr.io/myorg/* are signed by the specified public key",
         "Verifies that images are pulled from ghcr.io",
-        "Checks that images have no vulnerabilities\nand are from approved registries",
+        "Checks that images have no vulnerabilities and are from approved registries",
         "Verifies image sizes are within limits"
       ],
       "a": 0
@@ -584,7 +584,7 @@
       "o": [
         "{\"op\": \"remove\", \"path\": \"/spec/containers/0/securityContext\"}",
         "{\"op\": \"delete\", \"path\": \"/spec/containers/0/securityContext\"}",
-        "{\"op\": \"replace\",\n\"path\": \"/spec/containers/0/securityContext\",\n\"value\": null}",
+        "```json\n{\"op\": \"replace\",\n\"path\": \"/spec/containers/0/securityContext\",\n\"value\": null}\n```",
         "{\"op\": \"remove\", \"path\": \"/spec/containers/0\"}"
       ],
       "a": 0

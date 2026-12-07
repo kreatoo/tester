@@ -12,7 +12,7 @@ header h1{font-size:20px;font-weight:600}
 .section-label{font-size:12px;text-transform:uppercase;color:#888;font-weight:600;margin-bottom:8px;letter-spacing:.5px}
 .question-card{background:#fff;border-radius:8px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .question-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:20px}
-.question-text{font-size:16px;font-weight:500;line-height:1.5;flex:1}
+.question-text{font-size:16px;font-weight:500;line-height:1.5;flex:1;min-width:0;display:flex;gap:6px;align-items:flex-start}
 .flag-btn{background:none;border:2px solid #ccc;border-radius:8px;cursor:pointer;padding:6px 12px;font-size:13px;color:#888;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all .15s;flex-shrink:0}
 .flag-btn:hover{border-color:#f57c00;color:#f57c00}
 .flag-btn.flagged{border-color:#f57c00;background:#fff3e0;color:#e65100}
@@ -21,8 +21,14 @@ header h1{font-size:20px;font-weight:600}
 .option:hover{border-color:#1a1a2e;background:#f8f8ff}
 .option.selected{border-color:#1a1a2e;background:#eef0ff}
 .option-letter{font-weight:700;color:#1a1a2e;min-width:20px;font-family:inherit}
-.option-text{white-space:pre-wrap;word-break:break-word;line-height:1.5;flex:1}
-.option-text.code{font-family:'Courier New',Consolas,'Source Code Pro',monospace;font-size:13px}
+.option-text{line-height:1.5;flex:1}
+.q-number{flex-shrink:0}
+.rich-text{flex:1;min-width:0}
+.rich-text .prose{display:block;white-space:pre-wrap;word-break:break-word}
+.rich-text .prose+.code-block,.rich-text .code-block+.prose{margin-top:8px}
+.code-block{margin:0;padding:10px 12px;background:#f6f8fa;border:1px solid #e1e4e8;border-radius:6px;overflow-x:auto;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:13px;line-height:1.45;font-weight:400;white-space:pre;color:#24292e;text-align:left}
+.code-block code{font-family:inherit;background:none;padding:0}
+.inline-code{font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;font-size:.9em;background:#f0f1f4;padding:1px 5px;border-radius:4px}
 #nav-buttons{display:flex;justify-content:space-between;margin-top:20px;gap:12px}
 #nav-buttons button{padding:10px 24px;border:1px solid #ccc;border-radius:6px;font-size:14px;cursor:pointer;background:#fff}
 #nav-buttons button.primary{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
@@ -50,9 +56,11 @@ header h1{font-size:20px;font-weight:600}
 .review-item{background:#fff;border-radius:8px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .review-item .q{font-weight:500;margin-bottom:12px;font-size:14px;line-height:1.5}
 .review-item .q .flag-badge{display:inline-block;background:#fff3e0;color:#e65100;font-size:11px;padding:2px 6px;border-radius:4px;margin-left:8px}
-.review-item .a{font-size:13px;margin-bottom:4px}
+.review-item .q-head{display:flex;gap:6px;align-items:flex-start;margin-bottom:4px}
+.review-item .a{font-size:13px;margin-bottom:4px;display:flex;gap:6px;align-items:flex-start}
+.review-item .a .markers{flex-shrink:0;white-space:nowrap}
 .review-item .a .label{font-weight:600;font-family:inherit}
-.review-item .a .opt-text{font-family:'Courier New',Consolas,'Source Code Pro',monospace;font-size:12px;white-space:pre-wrap;word-break:break-word}
+.review-item .a .opt-text .code-block{font-size:12px;padding:8px 10px}
 .review-item .a.correct-answer-text{color:#2e7d32}
 .review-item .a.wrong-answer-text{color:#c62828}
 #start-screen{text-align:center;padding:60px 20px}

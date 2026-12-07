@@ -57,7 +57,13 @@ Exam files live in `jsons/` and must match this structure:
 ### Tips
 
 - Keep `section` values consistent across related questions so section breakdown works
-- Options can contain newlines (`\n`) — they'll render in monospace font
+- Text in `q` and `o` renders as normal prose; newlines (`\n`) are preserved as line breaks
+- Wrap multiline code in a fenced block (```` ``` ````, optionally with a language like ```` ```yaml ````) — it renders as a monospace code block, with the surrounding text staying as prose:
+  ```json
+  "q": "Given:\n```yaml\nkind: ClusterPolicy\nmetadata:\n  name: require-labels\n```\nWhat does this policy do?"
+  ```
+- Wrap short code inside a sentence in single backticks (`` `kyverno apply` ``) to render it as inline code
+- Newlines alone never trigger code formatting — unfenced multiline text (in questions or options) always renders as prose
 - The `a` field is **0-indexed**: 0 = first option, 3 = fourth option
 - Questions are randomized each attempt, so order doesn't matter for fairness
 

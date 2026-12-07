@@ -61,6 +61,27 @@ function esc(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
+// Renders exam text: ```fenced``` blocks become code blocks, `inline` spans become
+// inline code, everything else is prose with newlines preserved.
+function renderRich(text) {
+  const codeBlock = code => `<pre class="code-block"><code>${esc(code)}</code></pre>`
+  const prose = t => t ? `<span class="prose">${esc(t).replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>')}</span>` : ''
+  if (!text.includes('```')) {
+    return prose(text)
+  }
+  let html = ''
+  let last = 0
+  const fence = /```[^\n]*\n?([\s\S]*?)\n?```/g
+  let m
+  while ((m = fence.exec(text))) {
+    html += prose(text.slice(last, m.index).replace(/^\n+|\n+$/g, ''))
+    html += codeBlock(m[1])
+    last = fence.lastIndex
+  }
+  html += prose(text.slice(last).replace(/^\n+|\n+$/g, ''))
+  return html
+}
+
 let config = null
 let questions = []
 let currentIndex = 0
@@ -213,8 +234,7 @@ function showQuestion(index) {
   document.getElementById('current-q').textContent = index + 1
   document.getElementById('section-label').textContent = q.section
   document.getElementById('progress-fill').style.width = `${((index + 1) / questions.length) * 100}%`
-  const codeClass = q.q.includes('\n') ? ' code' : ''
-  document.getElementById('question-text').innerHTML = `<span class="option-text${codeClass}">${esc(`${index + 1}. ${q.q}`)}</span>`
+  document.getElementById('question-text').innerHTML = `<span class="q-number">${index + 1}.</span><div class="rich-text">${renderRich(q.q)}</div>`
 
   const flagBtn = document.getElementById('flag-btn')
   if (flagged[index]) {
@@ -231,8 +251,7 @@ function showQuestion(index) {
   q.o.forEach((opt, i) => {
     const div = document.createElement('div')
     div.className = 'option' + (answers[index] === i ? ' selected' : '')
-    const codeClass = opt.includes('\n') ? ' code' : ''
-    div.innerHTML = `<span class="option-letter">${labels[i]}.</span><span class="option-text${codeClass}">${esc(opt)}</span>`
+    div.innerHTML = `<span class="option-letter">${labels[i]}.</span><div class="option-text rich-text">${renderRich(opt)}</div>`
     div.onclick = () => selectOption(index, i)
     opts.appendChild(div)
   })
@@ -391,14 +410,14 @@ function submitExam() {
     const isCorrect = chosen === q.a
     const div = document.createElement('div')
     div.className = 'review-item'
-    let html = `<div class="q">${i + 1}. ${q.q} <span style="font-size:12px;color:#888">— ${q.section}</span>`
+    let html = `<div class="q"><div class="q-head"><span class="q-number">${i + 1}.</span><div class="rich-text">${renderRich(q.q)}</div></div><span style="font-size:12px;color:#888">— ${esc(q.section)}</span>`
     if (flagged[i]) html += `<span class="flag-badge">⚑ Flagged</span>`
     html += '</div>'
     q.o.forEach((opt, j) => {
       const cls = j === q.a ? 'correct-answer-text' : (j === chosen && !isCorrect ? 'wrong-answer-text' : '')
       const marker = j === q.a ? ' ✓' : ''
       const chosenMarker = j === chosen ? ' (Your answer)' : ''
-      html += `<div class="a ${cls}"><span class="label">${labels[j]}.</span><span class="opt-text"> ${esc(opt)}</span>${marker}${chosenMarker}</div>`
+      html += `<div class="a ${cls}"><span class="label">${labels[j]}.</span><div class="opt-text rich-text">${renderRich(opt)}</div><span class="markers">${marker}${chosenMarker}</span></div>`
     })
     html += `<div style="margin-top:8px;font-weight:600;color:${isCorrect ? '#2e7d32' : '#c62828'}">${isCorrect ? 'Correct' : 'Incorrect'}</div>`
     div.innerHTML = html
