@@ -32,6 +32,18 @@ header h1{font-size:20px;font-weight:600}
 .option{display:flex;align-items:flex-start;gap:12px;padding:12px 16px;border:2px solid #e0e0e0;border-radius:8px;cursor:pointer;transition:all .15s;font-size:14px;line-height:1.4}
 .option:hover{border-color:#1a1a2e;background:#f8f8ff}
 .option.selected{border-color:#1a1a2e;background:#eef0ff}
+.option.correct,.option.correct:hover{border-color:#2e7d32;background:#e8f5e9}
+.option.wrong,.option.wrong:hover{border-color:#c62828;background:#ffebee}
+.check-row{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.check-btn{padding:8px 18px;border:2px solid #1a1a2e;border-radius:6px;background:#fff;color:#1a1a2e;font-size:14px;font-weight:600;cursor:pointer}
+.check-btn:hover:not(:disabled){background:#eef0ff}
+.check-btn:disabled{opacity:.5;cursor:default}
+.check-feedback{font-size:14px;font-weight:600}
+.check-feedback.ok{color:#2e7d32}
+.check-feedback.bad{color:#c62828}
+.check-feedback.hint{color:#888;font-weight:400}
+.q-dot.checked-correct{background:#2e7d32;border-color:#2e7d32;color:#fff}
+.q-dot.checked-wrong{background:#c62828;border-color:#c62828;color:#fff}
 .option-letter{font-weight:700;color:#1a1a2e;min-width:20px;font-family:inherit}
 .option-text{line-height:1.5;flex:1}
 .q-number{flex-shrink:0}

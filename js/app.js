@@ -94,6 +94,7 @@ let totalTime = 0
 let examActive = false
 let mode = 'exam'
 let paused = false
+let checked = {}
 let currentFile = ''
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -224,6 +225,7 @@ function startExam() {
   setPaused(false)
   document.getElementById('pause-btn').style.display = mode === 'test' ? 'inline-flex' : 'none'
   document.getElementById('submit-btn').textContent = mode === 'test' ? 'Submit Test' : 'Submit Exam'
+  document.getElementById('check-row').style.display = mode === 'test' ? 'flex' : 'none'
   totalTime = minutes * 60
   timeLeft = totalTime
 
@@ -233,6 +235,7 @@ function startExam() {
   currentIndex = 0
   answers = {}
   flagged = {}
+  checked = {}
   currentFilter = 'all'
 
   document.getElementById('start-screen').style.display = 'none'
@@ -287,14 +290,21 @@ function showQuestion(index) {
   const opts = document.getElementById('options')
   opts.innerHTML = ''
   const labels = ['A', 'B', 'C', 'D']
+  const isChecked = mode === 'test' && checked[index]
   q.o.forEach((opt, i) => {
     const div = document.createElement('div')
-    div.className = 'option' + (answers[index] === i ? ' selected' : '')
+    let cls = 'option' + (answers[index] === i ? ' selected' : '')
+    if (isChecked) {
+      if (i === q.a) cls += ' correct'
+      else if (answers[index] === i) cls += ' wrong'
+    }
+    div.className = cls
     div.innerHTML = `<span class="option-letter">${labels[i]}.</span><div class="option-text rich-text">${renderRich(opt)}</div>`
     div.onclick = () => selectOption(index, i)
     opts.appendChild(div)
   })
 
+  updateCheckUI()
   document.getElementById('prev-btn').disabled = index === 0
   document.getElementById('next-btn').disabled = index === questions.length - 1
 
@@ -303,6 +313,7 @@ function showQuestion(index) {
 }
 
 function selectOption(qIdx, optIdx) {
+  if (answers[qIdx] !== optIdx) delete checked[qIdx]
   answers[qIdx] = optIdx
   if (currentFilter !== 'all') renderQuestionGrid()
   showQuestion(currentIndex)
@@ -380,11 +391,45 @@ function renderQuestionGrid() {
   }
   filtered.forEach(i => {
     const dot = document.createElement('div')
-    dot.className = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
+    dot.className = dotClass(i)
     dot.textContent = i + 1
     dot.onclick = () => showQuestion(i)
     grid.appendChild(dot)
   })
+}
+
+function checkAnswer() {
+  if (mode !== 'test' || !examActive || checked[currentIndex]) return
+  if (answers[currentIndex] === undefined) {
+    const fb = document.getElementById('check-feedback')
+    fb.textContent = 'Select an answer first.'
+    fb.className = 'check-feedback hint'
+    return
+  }
+  checked[currentIndex] = true
+  showQuestion(currentIndex)
+}
+
+function updateCheckUI() {
+  const btn = document.getElementById('check-btn')
+  const fb = document.getElementById('check-feedback')
+  const q = questions[currentIndex]
+  if (mode === 'test' && checked[currentIndex]) {
+    const ok = answers[currentIndex] === q.a
+    btn.disabled = true
+    fb.textContent = ok ? 'Correct!' : `Incorrect. The correct answer is ${'ABCD'[q.a]}.`
+    fb.className = 'check-feedback ' + (ok ? 'ok' : 'bad')
+  } else {
+    btn.disabled = false
+    fb.textContent = ''
+    fb.className = 'check-feedback'
+  }
+}
+
+function dotClass(i) {
+  let cls = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
+  if (mode === 'test' && checked[i]) cls += answers[i] === questions[i].a ? ' checked-correct' : ' checked-wrong'
+  return cls
 }
 
 function updateQuestionGrid() {
@@ -392,7 +437,7 @@ function updateQuestionGrid() {
   const filtered = getFilteredIndices()
   dots.forEach((dot, idx) => {
     const i = filtered[idx]
-    dot.className = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
+    dot.className = dotClass(i)
   })
 }
 
