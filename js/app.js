@@ -92,6 +92,8 @@ let timer = null
 let timeLeft = 0
 let totalTime = 0
 let examActive = false
+let mode = 'exam'
+let paused = false
 let currentFile = ''
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -160,7 +162,8 @@ function initUI() {
   document.getElementById('header-title').textContent = config.shortTitle || config.title
   document.getElementById('exam-title').textContent = config.title
   document.getElementById('exam-desc').textContent = config.description || `${config.questions.length} questions.`
-  document.getElementById('time-limit').value = config.defaultTimeLimit || 60
+  document.getElementById('time-limit').value = clampMinutes(config.defaultTimeLimit || 60)
+  updateModeUI()
 
   const countSelect = document.getElementById('question-count')
   countSelect.innerHTML = ''
@@ -183,9 +186,44 @@ function shuffleArray(arr) {
   return arr
 }
 
+function clampMinutes(value) {
+  const n = parseInt(value)
+  if (!Number.isFinite(n)) return 60
+  return Math.max(1, n)
+}
+
+function clampTimeLimit() {
+  const input = document.getElementById('time-limit')
+  input.value = clampMinutes(input.value)
+}
+
+function updateModeUI() {
+  const isTest = document.getElementById('mode-select').value === 'test'
+  document.getElementById('start-btn').textContent = isTest ? 'Start Test' : 'Start Exam'
+}
+
+function setPaused(value) {
+  paused = value
+  document.getElementById('exam-view').classList.toggle('paused', paused)
+  const btn = document.getElementById('pause-btn')
+  btn.textContent = paused ? '▶ Resume' : '⏸ Pause'
+  btn.classList.toggle('active', paused)
+  document.getElementById('timer').classList.toggle('paused', paused)
+}
+
+function togglePause() {
+  if (mode !== 'test' || !examActive) return
+  setPaused(!paused)
+}
+
 function startExam() {
   const count = parseInt(document.getElementById('question-count').value)
-  const minutes = parseInt(document.getElementById('time-limit').value)
+  clampTimeLimit()
+  const minutes = clampMinutes(document.getElementById('time-limit').value)
+  mode = document.getElementById('mode-select').value === 'test' ? 'test' : 'exam'
+  setPaused(false)
+  document.getElementById('pause-btn').style.display = mode === 'test' ? 'inline-flex' : 'none'
+  document.getElementById('submit-btn').textContent = mode === 'test' ? 'Submit Test' : 'Submit Exam'
   totalTime = minutes * 60
   timeLeft = totalTime
 
@@ -212,6 +250,7 @@ function startExam() {
 }
 
 function tick() {
+  if (paused) return
   timeLeft--
   updateTimer()
   if (timeLeft <= 0) {
@@ -372,6 +411,9 @@ function updateFlaggedCount() {
 function submitExam() {
   examActive = false
   clearInterval(timer)
+  setPaused(false)
+  document.getElementById('pause-btn').style.display = 'none'
+  document.getElementById('results-title').textContent = mode === 'test' ? 'Test Results' : 'Exam Results'
   document.getElementById('exam-view').style.display = 'none'
   document.getElementById('results-view').style.display = 'block'
 
@@ -430,4 +472,7 @@ function restartExam() {
   document.getElementById('exam-view').style.display = 'none'
   document.getElementById('results-view').style.display = 'none'
   clearInterval(timer)
+  examActive = false
+  setPaused(false)
+  document.getElementById('pause-btn').style.display = 'none'
 }

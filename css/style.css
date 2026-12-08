@@ -4,6 +4,18 @@ header{background:#1a1a2e;color:#fff;padding:16px 24px;display:flex;justify-cont
 header h1{font-size:20px;font-weight:600}
 #timer{font-size:18px;font-variant-numeric:tabular-nums;font-weight:600;color:#ffd700}
 #timer.warning{color:#ff6b6b;animation:pulse 1s infinite}
+#timer.paused{color:#aab;animation:none}
+.timer-wrap{display:flex;align-items:center;gap:12px}
+.pause-btn{display:none;align-items:center;gap:4px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:5px 12px;font-size:13px;cursor:pointer}
+.pause-btn:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.pause-btn.active{border-color:#ffd700;color:#ffd700}
+#paused-screen{display:none;text-align:center;padding:80px 20px;background:#fff;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+#paused-screen h2{margin-bottom:12px}
+#paused-screen p{color:#666;margin-bottom:24px}
+#exam-view.paused>:not(#paused-screen){display:none}
+#exam-view.paused #paused-screen{display:block}
+.resume-btn{padding:12px 36px;font-size:16px;background:#1a1a2e;color:#fff;border:none;border-radius:8px;cursor:pointer}
+.resume-btn:hover{background:#2d2d5e}
 @keyframes pulse{50%{opacity:.5}}
 .container{max-width:800px;margin:0 auto;padding:24px 16px}
 #progress{font-size:14px;color:#666;margin-bottom:16px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}

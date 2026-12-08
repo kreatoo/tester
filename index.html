@@ -10,7 +10,10 @@
 
 <header>
   <h1 id="header-title">Exam Simulator</h1>
-  <div id="timer">--:--</div>
+  <div class="timer-wrap">
+    <button id="pause-btn" class="pause-btn" onclick="togglePause()">⏸ Pause</button>
+    <div id="timer">--:--</div>
+  </div>
 </header>
 
 <div class="container">
@@ -30,7 +33,13 @@
     <p id="exam-desc" class="exam-desc"></p>
     <div class="settings">
       <label>Exam: <select id="exam-select" onchange="loadConfig(this.value)"></select></label>
-      <label>Time limit: <input type="number" id="time-limit" value="90" min="1" max="180"> minutes</label>
+      <label>Mode:
+        <select id="mode-select" onchange="updateModeUI()">
+          <option value="exam">Exam (timer can't be paused)</option>
+          <option value="test">Test (pausable timer)</option>
+        </select>
+      </label>
+      <label>Time limit: <input type="number" id="time-limit" value="90" min="1" onchange="clampTimeLimit()"> minutes</label>
       <label>Question count: <select id="question-count"></select></label>
     </div>
     <div class="custom-exam-section">
@@ -42,10 +51,15 @@
         <div id="custom-error" class="custom-error"></div>
       </div>
     </div>
-    <button class="primary start-btn" onclick="startExam()">Start Exam</button>
+    <button class="primary start-btn" id="start-btn" onclick="startExam()">Start Exam</button>
   </div>
 
   <div id="exam-view">
+    <div id="paused-screen">
+      <h2>Paused</h2>
+      <p>The timer is stopped and questions are hidden until you resume.</p>
+      <button class="primary resume-btn" onclick="togglePause()">▶ Resume</button>
+    </div>
     <div id="progress">
       <span><span id="section-label" class="section-label"></span> Question <span id="current-q">1</span> of <span id="total-q">60</span></span>
       <span id="flagged-count"></span>
@@ -72,7 +86,7 @@
   </div>
 
   <div id="results-view">
-    <h2>Exam Results</h2>
+    <h2 id="results-title">Exam Results</h2>
     <div class="score-card">
       <div class="score-number" id="score-pct">0%</div>
       <div class="score-label" id="score-detail">0 / 0 correct</div>
