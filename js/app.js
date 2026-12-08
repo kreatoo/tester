@@ -1,7 +1,6 @@
 const EXAM_FILES = ['bca.json', 'bca2.json', 'capa.json', 'otca.json', 'kca.json', 'kca2.json']
 const EXAM_DIR = 'jsons/'
 let customExams = {}
-let nextCustomId = 0
 
 function validateExamJson(data) {
   if (!data || typeof data !== 'object') throw new Error('Root must be a JSON object.')
@@ -17,6 +16,147 @@ function validateExamJson(data) {
     })
     if (typeof q.a !== 'number' || q.a < 0 || q.a > 3 || !Number.isInteger(q.a)) throw new Error(`Question #${n}: "a" must be an integer 0-3.`)
   })
+}
+
+const CUSTOM_STORAGE_KEY = 'examSimulator.customExams'
+let editingCustomKey = null
+let customUpdatedAt = {}
+
+// Saved custom exams: [{ id, data, updatedAt }] in localStorage. Falls back to
+// memory only if localStorage is unavailable (e.g. blocked by privacy settings).
+function readStoredExams() {
+  try {
+    const list = JSON.parse(localStorage.getItem(CUSTOM_STORAGE_KEY) || '[]')
+    if (!Array.isArray(list)) return []
+    return list.filter(e => {
+      try { validateExamJson(e.data); return typeof e.id === 'string' } catch { return false }
+    })
+  } catch {
+    return []
+  }
+}
+
+function persistCustomExams() {
+  const list = Object.entries(customExams).map(([key, data]) => ({
+    id: key.slice('__custom_'.length),
+    data,
+    updatedAt: customUpdatedAt[key] || Date.now()
+  }))
+  try {
+    localStorage.setItem(CUSTOM_STORAGE_KEY, JSON.stringify(list))
+    return null
+  } catch (e) {
+    return e && e.name === 'QuotaExceededError'
+      ? 'Browser storage is full; this exam will only last until you close the page.'
+      : 'Browser storage is unavailable; this exam will only last until you close the page.'
+  }
+}
+
+function loadStoredExams() {
+  readStoredExams().forEach(e => {
+    const key = `__custom_${e.id}`
+    customExams[key] = e.data
+    customUpdatedAt[key] = e.updatedAt
+  })
+}
+
+function newCustomKey() {
+  return `__custom_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
+}
+
+function rebuildCustomOptions() {
+  const sel = document.getElementById('exam-select')
+  const current = sel.value
+  sel.querySelectorAll('option').forEach(o => {
+    if (o.value.startsWith('__custom_')) o.remove()
+  })
+  Object.entries(customExams).forEach(([k, v]) => {
+    const o = document.createElement('option')
+    o.value = k
+    o.textContent = `Custom: ${v.title}`
+    sel.appendChild(o)
+  })
+  if ([...sel.options].some(o => o.value === current)) sel.value = current
+}
+
+function renderSavedExams() {
+  const wrap = document.getElementById('saved-exams')
+  const entries = Object.entries(customExams)
+  if (entries.length === 0) {
+    wrap.innerHTML = ''
+    wrap.style.display = 'none'
+    return
+  }
+  wrap.style.display = 'block'
+  wrap.innerHTML = '<div class="saved-exams-heading">Saved custom exams</div>'
+  entries.forEach(([key, data]) => {
+    const row = document.createElement('div')
+    row.className = 'saved-exam' + (key === editingCustomKey ? ' editing' : '')
+    row.innerHTML = `<div class="saved-exam-info"><div class="saved-exam-title">${esc(data.title)}</div>` +
+      `<div class="saved-exam-meta">${data.questions.length} questions</div></div>`
+    const actions = document.createElement('div')
+    actions.className = 'saved-exam-actions'
+    const mk = (label, cls, fn) => {
+      const b = document.createElement('button')
+      b.textContent = label
+      b.className = cls
+      b.onclick = fn
+      actions.appendChild(b)
+    }
+    mk('Use', 'saved-use', () => selectExam(key))
+    mk(key === editingCustomKey ? 'Editing…' : 'Edit', 'saved-edit', () => editCustomExam(key))
+    mk('Delete', 'saved-delete', () => deleteCustomExam(key))
+    row.appendChild(actions)
+    wrap.appendChild(row)
+  })
+}
+
+function selectExam(key) {
+  document.getElementById('exam-select').value = key
+  loadConfig(key)
+}
+
+function setEditMode(key) {
+  editingCustomKey = key
+  document.getElementById('custom-load-btn').textContent = key ? 'Save Changes' : 'Save Custom Exam'
+  document.getElementById('custom-cancel-btn').style.display = key ? 'inline-block' : 'none'
+  document.getElementById('custom-exam-divider').textContent = key
+    ? `Editing: ${customExams[key].title}`
+    : 'or load your own exam'
+  renderSavedExams()
+}
+
+function editCustomExam(key) {
+  if (!customExams[key]) return
+  const textarea = document.getElementById('custom-json-textarea')
+  textarea.value = JSON.stringify(customExams[key], null, 2)
+  textarea.rows = 16
+  document.getElementById('custom-error').textContent = ''
+  setEditMode(key)
+  textarea.focus()
+  textarea.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
+function cancelCustomEdit() {
+  const textarea = document.getElementById('custom-json-textarea')
+  textarea.value = ''
+  textarea.rows = 6
+  document.getElementById('custom-error').textContent = ''
+  setEditMode(null)
+}
+
+function deleteCustomExam(key) {
+  const data = customExams[key]
+  if (!data) return
+  if (!confirm(`Delete custom exam "${data.title}"? This can't be undone.`)) return
+  delete customExams[key]
+  delete customUpdatedAt[key]
+  const err = persistCustomExams()
+  document.getElementById('custom-error').textContent = err || ''
+  if (editingCustomKey === key) cancelCustomEdit()
+  rebuildCustomOptions()
+  renderSavedExams()
+  if (currentFile === key) selectExam(EXAM_FILES[0])
 }
 
 function loadCustomExam() {
@@ -38,23 +178,17 @@ function loadCustomExam() {
     return
   }
 
-  errorEl.textContent = ''
-  const key = `__custom_${nextCustomId++}`
+  const key = editingCustomKey && customExams[editingCustomKey] ? editingCustomKey : newCustomKey()
   customExams[key] = data
+  customUpdatedAt[key] = Date.now()
+  errorEl.textContent = persistCustomExams() || ''
 
-  const sel = document.getElementById('exam-select')
-  sel.querySelectorAll('option').forEach(o => {
-    if (o.value.startsWith('__custom_')) o.remove()
-  })
-  Object.entries(customExams).forEach(([k, v]) => {
-    const o = document.createElement('option')
-    o.value = k
-    o.textContent = `Custom: ${v.title}`
-    sel.appendChild(o)
-  })
-  sel.value = key
-
-  loadConfig(key)
+  textarea.value = ''
+  textarea.rows = 6
+  document.getElementById('custom-file-input').value = ''
+  setEditMode(null)
+  rebuildCustomOptions()
+  selectExam(key)
 }
 
 function esc(s) {
@@ -123,6 +257,9 @@ function populateExamSelector() {
     opt.textContent = label
     sel.appendChild(opt)
   })
+  loadStoredExams()
+  rebuildCustomOptions()
+  renderSavedExams()
   document.getElementById('start-screen').style.display = 'none'
   if (EXAM_FILES.length > 0) loadConfig(EXAM_FILES[0])
 }

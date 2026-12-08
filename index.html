@@ -43,11 +43,16 @@
       <label>Question count: <select id="question-count"></select></label>
     </div>
     <div class="custom-exam-section">
-      <div class="custom-exam-divider">or load your own exam</div>
+      <div id="saved-exams" class="saved-exams"></div>
+      <div class="custom-exam-divider" id="custom-exam-divider">or load your own exam</div>
       <div class="custom-exam-controls">
         <input type="file" id="custom-file-input" accept=".json">
         <textarea id="custom-json-textarea" placeholder="Paste exam JSON here..." rows="6"></textarea>
-        <button id="custom-load-btn" onclick="loadCustomExam()">Load Custom Exam</button>
+        <div class="custom-buttons">
+          <button id="custom-load-btn" onclick="loadCustomExam()">Save Custom Exam</button>
+          <button id="custom-cancel-btn" class="custom-cancel-btn" onclick="cancelCustomEdit()">Cancel</button>
+        </div>
+        <div class="custom-hint">Custom exams are saved in this browser.</div>
         <div id="custom-error" class="custom-error"></div>
       </div>
     </div>

@@ -121,6 +121,22 @@ header h1{font-size:20px;font-weight:600}
 #custom-load-btn{align-self:flex-start;padding:10px 24px;font-size:14px;background:#1a1a2e;color:#fff;border:none;border-radius:6px;cursor:pointer}
 #custom-load-btn:hover{background:#2d2d5e}
 .custom-error{color:#c62828;font-size:13px;min-height:20px}
+.custom-buttons{display:flex;gap:8px;align-items:center}
+.custom-cancel-btn{display:none;padding:10px 20px;font-size:14px;background:#fff;color:#1a1a2e;border:1px solid #ccc;border-radius:6px;cursor:pointer}
+.custom-cancel-btn:hover{border-color:#1a1a2e}
+.custom-hint{font-size:12px;color:#999}
+.saved-exams{display:none;margin-bottom:24px}
+.saved-exams-heading{font-size:12px;text-transform:uppercase;color:#aaa;letter-spacing:1px;margin-bottom:10px;text-align:center}
+.saved-exam{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#fff;border:1px solid #e0e0e0;border-radius:8px;margin-bottom:8px}
+.saved-exam.editing{border-color:#1a1a2e;background:#f8f8ff}
+.saved-exam-info{min-width:0}
+.saved-exam-title{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved-exam-meta{font-size:12px;color:#888}
+.saved-exam-actions{display:flex;gap:6px;flex-shrink:0}
+.saved-exam-actions button{padding:5px 12px;font-size:12px;border:1px solid #ccc;border-radius:6px;background:#fff;cursor:pointer}
+.saved-exam-actions button:hover{border-color:#1a1a2e}
+.saved-exam-actions .saved-delete{color:#c62828}
+.saved-exam-actions .saved-delete:hover{border-color:#c62828;background:#ffebee}
 @media(max-width:600px){
   header h1{font-size:16px}
   #timer{font-size:16px}

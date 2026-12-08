@@ -75,3 +75,5 @@ Exam files live in `jsons/` and must match this structure:
 ### Custom Exams at Runtime
 
 Users can also upload or paste their own JSON via the "or load your own exam" section on the start screen. The same format applies.
+
+Custom exams are saved in the browser's `localStorage` under the key `examSimulator.customExams` (an array of `{ id, data, updatedAt }`). The start screen lists them with **Use**, **Edit** (opens the JSON in the textarea; saving validates and overwrites it) and **Delete** actions. Stored entries that fail validation are skipped on load.
