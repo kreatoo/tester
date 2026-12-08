@@ -10,11 +10,19 @@ function validateExamJson(data) {
     const n = i + 1
     if (!q.section || typeof q.section !== 'string') throw new Error(`Question #${n}: missing or invalid "section".`)
     if (!q.q || typeof q.q !== 'string') throw new Error(`Question #${n}: missing or invalid "q" (question text).`)
-    if (!Array.isArray(q.o) || q.o.length !== 4) throw new Error(`Question #${n}: "o" must be an array of exactly 4 options.`)
+    if (!Array.isArray(q.o) || q.o.length < 2 || q.o.length > 8) throw new Error(`Question #${n}: "o" must be an array of 2-8 options.`)
     q.o.forEach((opt, j) => {
       if (typeof opt !== 'string') throw new Error(`Question #${n}: option ${j + 1} must be a string.`)
     })
-    if (typeof q.a !== 'number' || q.a < 0 || q.a > 3 || !Number.isInteger(q.a)) throw new Error(`Question #${n}: "a" must be an integer 0-3.`)
+    const max = q.o.length - 1
+    const validIndex = v => Number.isInteger(v) && v >= 0 && v <= max
+    if (Array.isArray(q.a)) {
+      if (q.a.length === 0 || !q.a.every(validIndex) || new Set(q.a).size !== q.a.length) {
+        throw new Error(`Question #${n}: "a" must be a non-empty array of unique integers 0-${max}.`)
+      }
+    } else if (!validIndex(q.a)) {
+      throw new Error(`Question #${n}: "a" must be an integer 0-${max} (or an array of them for a checkbox question).`)
+    }
   })
 }
 
@@ -193,6 +201,32 @@ function loadCustomExam() {
 
 function esc(s) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
+// Checkbox (multi-answer) questions have an array in "a"; single-answer ones a number.
+function isMulti(q) {
+  return Array.isArray(q.a)
+}
+
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII']
+function optionLabel(q, i) {
+  return isMulti(q) ? ROMAN[i] : 'ABCDEFGH'[i]
+}
+
+function isChosen(q, ans, i) {
+  return isMulti(q) ? Array.isArray(ans) && ans.includes(i) : ans === i
+}
+
+function isAnswerCorrect(q, ans) {
+  if (!isMulti(q)) return ans === q.a
+  return Array.isArray(ans) && ans.length === q.a.length && q.a.every(i => ans.includes(i))
+}
+
+function correctAnswerText(q) {
+  if (!isMulti(q)) return `The correct answer is ${optionLabel(q, q.a)}.`
+  const labels = [...q.a].sort((x, y) => x - y).map(i => optionLabel(q, i))
+  const list = labels.length === 1 ? labels[0] : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`
+  return `The correct answer${labels.length === 1 ? ' is' : 's are'} ${list}.`
 }
 
 // Renders exam text: ```fenced``` blocks become code blocks, `inline` spans become
@@ -413,7 +447,8 @@ function showQuestion(index) {
   document.getElementById('current-q').textContent = index + 1
   document.getElementById('section-label').textContent = q.section
   document.getElementById('progress-fill').style.width = `${((index + 1) / questions.length) * 100}%`
-  document.getElementById('question-text').innerHTML = `<span class="q-number">${index + 1}.</span><div class="rich-text">${renderRich(q.q)}</div>`
+  const selectHint = isMulti(q) ? `<div class="select-hint">Select ${q.a.length} answer${q.a.length === 1 ? '' : 's'}.</div>` : ''
+  document.getElementById('question-text').innerHTML = `<span class="q-number">${index + 1}.</span><div class="rich-text">${renderRich(q.q)}${selectHint}</div>`
 
   const flagBtn = document.getElementById('flag-btn')
   if (flagged[index]) {
@@ -426,17 +461,20 @@ function showQuestion(index) {
 
   const opts = document.getElementById('options')
   opts.innerHTML = ''
-  const labels = ['A', 'B', 'C', 'D']
   const isChecked = mode === 'test' && checked[index]
+  const multi = isMulti(q)
+  opts.classList.toggle('multi', multi)
   q.o.forEach((opt, i) => {
     const div = document.createElement('div')
-    let cls = 'option' + (answers[index] === i ? ' selected' : '')
+    const chosen = isChosen(q, answers[index], i)
+    let cls = 'option' + (chosen ? ' selected' : '')
     if (isChecked) {
-      if (i === q.a) cls += ' correct'
-      else if (answers[index] === i) cls += ' wrong'
+      if (isChosen(q, q.a, i)) cls += ' correct'
+      else if (chosen) cls += ' wrong'
     }
     div.className = cls
-    div.innerHTML = `<span class="option-letter">${labels[i]}.</span><div class="option-text rich-text">${renderRich(opt)}</div>`
+    const box = multi ? `<span class="checkbox-box">${chosen ? '✓' : ''}</span>` : ''
+    div.innerHTML = `${box}<span class="option-letter">${optionLabel(q, i)}.</span><div class="option-text rich-text">${renderRich(opt)}</div>`
     div.onclick = () => selectOption(index, i)
     opts.appendChild(div)
   })
@@ -450,8 +488,17 @@ function showQuestion(index) {
 }
 
 function selectOption(qIdx, optIdx) {
-  if (answers[qIdx] !== optIdx) delete checked[qIdx]
-  answers[qIdx] = optIdx
+  const q = questions[qIdx]
+  if (isMulti(q)) {
+    const current = Array.isArray(answers[qIdx]) ? answers[qIdx] : []
+    const next = current.includes(optIdx) ? current.filter(i => i !== optIdx) : [...current, optIdx].sort((x, y) => x - y)
+    if (next.length) answers[qIdx] = next
+    else delete answers[qIdx]
+    delete checked[qIdx]
+  } else {
+    if (answers[qIdx] !== optIdx) delete checked[qIdx]
+    answers[qIdx] = optIdx
+  }
   if (currentFilter !== 'all') renderQuestionGrid()
   showQuestion(currentIndex)
 }
@@ -552,9 +599,9 @@ function updateCheckUI() {
   const fb = document.getElementById('check-feedback')
   const q = questions[currentIndex]
   if (mode === 'test' && checked[currentIndex]) {
-    const ok = answers[currentIndex] === q.a
+    const ok = isAnswerCorrect(q, answers[currentIndex])
     btn.disabled = true
-    fb.textContent = ok ? 'Correct!' : `Incorrect. The correct answer is ${'ABCD'[q.a]}.`
+    fb.textContent = ok ? 'Correct!' : `Incorrect. ${correctAnswerText(q)}`
     fb.className = 'check-feedback ' + (ok ? 'ok' : 'bad')
   } else {
     btn.disabled = false
@@ -565,7 +612,7 @@ function updateCheckUI() {
 
 function dotClass(i) {
   let cls = 'q-dot' + (answers[i] !== undefined ? ' answered' : '') + (i === currentIndex ? ' current' : '') + (flagged[i] ? ' flagged' : '')
-  if (mode === 'test' && checked[i]) cls += answers[i] === questions[i].a ? ' checked-correct' : ' checked-wrong'
+  if (mode === 'test' && checked[i]) cls += isAnswerCorrect(questions[i], answers[i]) ? ' checked-correct' : ' checked-wrong'
   return cls
 }
 
@@ -605,7 +652,7 @@ function submitExam() {
   questions.forEach((q, i) => {
     if (!sectionStats[q.section]) sectionStats[q.section] = { correct: 0, total: 0 }
     sectionStats[q.section].total++
-    if (answers[i] === q.a) {
+    if (isAnswerCorrect(q, answers[i])) {
       correct++
       sectionStats[q.section].correct++
     }
@@ -628,20 +675,22 @@ function submitExam() {
 
   const rl = document.getElementById('review-list')
   rl.innerHTML = ''
-  const labels = ['A', 'B', 'C', 'D']
   questions.forEach((q, i) => {
     const chosen = answers[i]
-    const isCorrect = chosen === q.a
+    const isCorrect = isAnswerCorrect(q, chosen)
     const div = document.createElement('div')
     div.className = 'review-item'
     let html = `<div class="q"><div class="q-head"><span class="q-number">${i + 1}.</span><div class="rich-text">${renderRich(q.q)}</div></div><span style="font-size:12px;color:#888">— ${esc(q.section)}</span>`
     if (flagged[i]) html += `<span class="flag-badge">⚑ Flagged</span>`
     html += '</div>'
+    if (isMulti(q)) html += `<div class="select-hint">Select ${q.a.length}.</div>`
     q.o.forEach((opt, j) => {
-      const cls = j === q.a ? 'correct-answer-text' : (j === chosen && !isCorrect ? 'wrong-answer-text' : '')
-      const marker = j === q.a ? ' ✓' : ''
-      const chosenMarker = j === chosen ? ' (Your answer)' : ''
-      html += `<div class="a ${cls}"><span class="label">${labels[j]}.</span><div class="opt-text rich-text">${renderRich(opt)}</div><span class="markers">${marker}${chosenMarker}</span></div>`
+      const isRight = isChosen(q, q.a, j)
+      const isPicked = isChosen(q, chosen, j)
+      const cls = isRight ? 'correct-answer-text' : (isPicked ? 'wrong-answer-text' : '')
+      const marker = isRight ? ' ✓' : ''
+      const chosenMarker = isPicked ? ' (Your answer)' : ''
+      html += `<div class="a ${cls}"><span class="label">${optionLabel(q, j)}.</span><div class="opt-text rich-text">${renderRich(opt)}</div><span class="markers">${marker}${chosenMarker}</span></div>`
     })
     html += `<div style="margin-top:8px;font-weight:600;color:${isCorrect ? '#2e7d32' : '#c62828'}">${isCorrect ? 'Correct' : 'Incorrect'}</div>`
     div.innerHTML = html

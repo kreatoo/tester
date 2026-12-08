@@ -44,6 +44,14 @@ header h1{font-size:20px;font-weight:600}
 .check-feedback.hint{color:#888;font-weight:400}
 .q-dot.checked-correct{background:#2e7d32;border-color:#2e7d32;color:#fff}
 .q-dot.checked-wrong{background:#c62828;border-color:#c62828;color:#fff}
+.select-hint{font-size:13px;font-weight:600;color:#666;margin-top:8px}
+.review-item .select-hint{margin:-6px 0 8px}
+.checkbox-box{flex-shrink:0;width:18px;height:18px;margin-top:1px;border:2px solid #999;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;line-height:1;color:#fff;background:#fff}
+.option.selected .checkbox-box{background:#1a1a2e;border-color:#1a1a2e}
+.option.correct .checkbox-box{border-color:#2e7d32}
+.option.correct.selected .checkbox-box{background:#2e7d32}
+.option.wrong .checkbox-box{background:#c62828;border-color:#c62828}
+.options.multi .option-letter{min-width:28px}
 .option-letter{font-weight:700;color:#1a1a2e;min-width:20px;font-family:inherit}
 .option-text{line-height:1.5;flex:1}
 .q-number{flex-shrink:0}

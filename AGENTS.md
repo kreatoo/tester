@@ -51,8 +51,21 @@ Exam files live in `jsons/` and must match this structure:
 |-------|------|-------------|
 | `section` | string | Topic/category name |
 | `q` | string | Question text |
-| `o` | array[4] | Four answer options (strings) |
-| `a` | integer | Index of correct answer (0–3) |
+| `o` | array[2–8] | Answer options (strings); usually four |
+| `a` | integer or array of integers | Index of the correct answer, or an array of indices for a checkbox question |
+
+#### Checkbox (multi-answer) questions
+
+Make `a` an array to turn a question into a checkbox question. Options are then labelled with Roman numerals (I, II, III, …) and shown as checkboxes, the question shows "Select N answers.", and it only counts as correct if the selected set matches `a` exactly (no partial credit):
+
+```json
+{
+  "section": "Storage",
+  "q": "Which TWO are Amazon S3 storage classes?",
+  "o": ["S3 Standard", "EC2 Spot", "S3 Glacier", "Lambda", "VPC"],
+  "a": [0, 2]
+}
+```
 
 ### Tips
 
@@ -64,7 +77,7 @@ Exam files live in `jsons/` and must match this structure:
   ```
 - Wrap short code inside a sentence in single backticks (`` `kyverno apply` ``) to render it as inline code
 - Newlines alone never trigger code formatting — unfenced multiline text (in questions or options) always renders as prose
-- The `a` field is **0-indexed**: 0 = first option, 3 = fourth option
+- The `a` field is **0-indexed**: 0 = first option, 3 = fourth option (also for each index in a checkbox question's array)
 - Questions are randomized each attempt, so order doesn't matter for fairness
 
 ### Registering New Exams
